@@ -95,6 +95,7 @@ def test_tools_list_exposes_all_ten_tools():
         "ptpge_expand_fingerprint",              # 0.25.0 — read-back over MCP
         "ptpge_check_domain",                    # 0.33.0 — does an agent find you?
         "ptpge_validate_document",               # 0.40.0 — PTPGE Ready document check
+        "ptpge_find_vendors", "ptpge_find_suppliers",   # 0.42.0 — who can make this?
     }
     # inputSchema must survive serialisation (camelCase alias)
     assert all("inputSchema" in t for t in resp["result"]["tools"])

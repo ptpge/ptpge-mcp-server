@@ -1579,13 +1579,18 @@ def fingerprint_payload(args: dict, cache: "VocabularyCache | None" = None) -> o
     for profile in ("spec", "request"):
         s = _cfs_canonical(config, profile)
         h = _cfs_fingerprint(config, profile)
-        entry = {"canonical": s, "sha256": h, "short": _cfs_short(h),
-                 "resolverUrl": "https://ptpge.org/f/" + h}
+        entry = {"canonical": s, "sha256": h, "short": _cfs_short(h)}
         if profile == "spec":
             # SD-0108: only the spec is public with content on ptpge.org/f.
             # A request is kept by its parties; the register will hold hash +
             # timestamp only (part C). Nothing of it is published here.
+            # 0.42.3: so only the spec carries a resolverUrl — a register link on a
+            # request led to «not registered».
+            entry["resolverUrl"] = "https://ptpge.org/f/" + h
             _reg.register_async(h, s)
+        else:
+            entry["registerNote"] = ("Kept by the parties: a request fingerprint is not published "
+                                     "in the public register and has no resolver page (SD-0108).")
         if visuals:
             try:
                 entry["markSvg"] = _fm.mark_svg(h, species=profile)
@@ -1596,11 +1601,14 @@ def fingerprint_payload(args: dict, cache: "VocabularyCache | None" = None) -> o
                 # hashes and resolver URLs above remain authoritative, and
                 # the official mark lives on the register page.
                 entry["markNote"] = str(exc) + " — mark omitted; see resolverUrl"
-            qr = _fm.qr_svg(entry["resolverUrl"])
-            if qr:
-                entry["qrSvg"] = qr
+            if "resolverUrl" in entry:
+                qr = _fm.qr_svg(entry["resolverUrl"])
+                if qr:
+                    entry["qrSvg"] = qr
+                else:
+                    entry["qrNote"] = "qrcode package not installed on server — QR omitted"
             else:
-                entry["qrNote"] = "qrcode package not installed on server — QR omitted"
+                entry["qrNote"] = "No QR: the QR carries the register link, and only the spec fingerprint has one"
         out["profiles"][profile] = entry
     if validation is not None and "error" not in validation:
         out["validated"] = True
@@ -1615,9 +1623,10 @@ def fingerprint_payload(args: dict, cache: "VocabularyCache | None" = None) -> o
     else:
         out["note"] = ("Input was serialized as given — no vocabulary cache available for "
                        "validation in this context.")
-    out["registration"] = ("Fingerprints are auto-registered with the public resolver "
-                           "(best-effort, self-verifying) — the resolverUrl becomes a "
-                           "permanent page within seconds.")
+    out["registration"] = ("The spec fingerprint is auto-registered with the public resolver "
+                           "(best-effort, self-verifying) — its resolverUrl becomes a "
+                           "permanent page within seconds. Request and offer fingerprints are "
+                           "kept by the parties and are not published.")
     return out
 
 

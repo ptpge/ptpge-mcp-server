@@ -1,0 +1,820 @@
+{
+  "title": "ptpge-cfs/1 test vectors",
+  "method": "ptpge-cfs/1",
+  "issued": "2026-11-14",
+  "licence": "https://creativecommons.org/licenses/by/4.0/",
+  "specification": "https://ptpge.org/",
+  "about": "Canonicalisation and hashing only. Every input is a resolved configuration; an implementation must produce exactly the canonical string and the SHA-256 fingerprint given, and must refuse every input under refusals. Tokens are given relative to https://ptpge.org/v1/ unless a vector says otherwise. Vectors marked synthetic use tokens that do not exist in the vocabulary: canonicalisation does not consult it.",
+  "vectors": [
+    {
+      "id": "brochure-spec",
+      "description": "The worked example of specification § 9. The order cluster (quantity) is dropped in the spec profile.",
+      "profile": "spec",
+      "input": {
+        "product": "https://ptpge.org/v1/ordering/products/brochures",
+        "bindings": [
+          {
+            "variable": "variables/configuration/setup-model",
+            "value": "printing/configurations/setup-models/folded-sheet/accordion-fold"
+          },
+          {
+            "variable": "variables/configuration/page-count",
+            "value": 8
+          },
+          {
+            "variable": "variables/configuration/format",
+            "value": "printing/configurations/formats/a-series/a5"
+          },
+          {
+            "variable": "variables/substrate/substrate-type",
+            "value": "printing/substrates/sheet-materials/paper"
+          },
+          {
+            "variable": "variables/substrate/substrate-weight",
+            "value": 170
+          },
+          {
+            "variable": "variables/features/color-mode",
+            "surface": "outside",
+            "value": "printing/features/colors/cmyk"
+          },
+          {
+            "variable": "variables/features/color-mode",
+            "surface": "inside",
+            "value": "printing/features/colors/black"
+          },
+          {
+            "variable": "variables/features/surface-finish",
+            "surface": "outside",
+            "values": [
+              "printing/features/surface-finish/lamination/matte",
+              "printing/features/embellishments/spot-uv-varnish"
+            ]
+          },
+          {
+            "variable": "variables/order/quantity",
+            "value": 500
+          }
+        ]
+      },
+      "canonical": "ptpge-cfs/1:spec;product=ordering/products/brochures;variables/configuration/format=printing/configurations/formats/a-series/a5;variables/configuration/page-count=8;variables/configuration/setup-model=printing/configurations/setup-models/folded-sheet/accordion-fold;variables/features/color-mode@inside=printing/features/colors/black;variables/features/color-mode@outside=printing/features/colors/cmyk;variables/features/surface-finish@outside=printing/features/surface-finish/lamination/matte>printing/features/embellishments/spot-uv-varnish;variables/substrate/substrate-type=printing/substrates/sheet-materials/paper;variables/substrate/substrate-weight=170",
+      "length": 660,
+      "sha256": "f2e377cbb004c4e628180d877f8b1e008a7055e5d699140ecb8f3bf0a73f5df1",
+      "short": "f2e377cbb004c4e6"
+    },
+    {
+      "id": "brochure-request",
+      "description": "The same configuration in the request profile: the order cluster is kept.",
+      "profile": "request",
+      "input": {
+        "product": "https://ptpge.org/v1/ordering/products/brochures",
+        "bindings": [
+          {
+            "variable": "variables/configuration/setup-model",
+            "value": "printing/configurations/setup-models/folded-sheet/accordion-fold"
+          },
+          {
+            "variable": "variables/configuration/page-count",
+            "value": 8
+          },
+          {
+            "variable": "variables/configuration/format",
+            "value": "printing/configurations/formats/a-series/a5"
+          },
+          {
+            "variable": "variables/substrate/substrate-type",
+            "value": "printing/substrates/sheet-materials/paper"
+          },
+          {
+            "variable": "variables/substrate/substrate-weight",
+            "value": 170
+          },
+          {
+            "variable": "variables/features/color-mode",
+            "surface": "outside",
+            "value": "printing/features/colors/cmyk"
+          },
+          {
+            "variable": "variables/features/color-mode",
+            "surface": "inside",
+            "value": "printing/features/colors/black"
+          },
+          {
+            "variable": "variables/features/surface-finish",
+            "surface": "outside",
+            "values": [
+              "printing/features/surface-finish/lamination/matte",
+              "printing/features/embellishments/spot-uv-varnish"
+            ]
+          },
+          {
+            "variable": "variables/order/quantity",
+            "value": 500
+          }
+        ]
+      },
+      "canonical": "ptpge-cfs/1:request;product=ordering/products/brochures;variables/configuration/format=printing/configurations/formats/a-series/a5;variables/configuration/page-count=8;variables/configuration/setup-model=printing/configurations/setup-models/folded-sheet/accordion-fold;variables/features/color-mode@inside=printing/features/colors/black;variables/features/color-mode@outside=printing/features/colors/cmyk;variables/features/surface-finish@outside=printing/features/surface-finish/lamination/matte>printing/features/embellishments/spot-uv-varnish;variables/order/quantity=500;variables/substrate/substrate-type=printing/substrates/sheet-materials/paper;variables/substrate/substrate-weight=170",
+      "length": 692,
+      "sha256": "0f1d3545a9ae342d5ede618b6328eed8a886819b278a5cafabd2ef854458e960",
+      "short": "0f1d3545a9ae342d"
+    },
+    {
+      "id": "brochure-offer",
+      "description": "The same configuration bound to a vendor.",
+      "profile": "offer",
+      "input": {
+        "product": "https://ptpge.org/v1/ordering/products/brochures",
+        "bindings": [
+          {
+            "variable": "variables/configuration/setup-model",
+            "value": "printing/configurations/setup-models/folded-sheet/accordion-fold"
+          },
+          {
+            "variable": "variables/configuration/page-count",
+            "value": 8
+          },
+          {
+            "variable": "variables/configuration/format",
+            "value": "printing/configurations/formats/a-series/a5"
+          },
+          {
+            "variable": "variables/substrate/substrate-type",
+            "value": "printing/substrates/sheet-materials/paper"
+          },
+          {
+            "variable": "variables/substrate/substrate-weight",
+            "value": 170
+          },
+          {
+            "variable": "variables/features/color-mode",
+            "surface": "outside",
+            "value": "printing/features/colors/cmyk"
+          },
+          {
+            "variable": "variables/features/color-mode",
+            "surface": "inside",
+            "value": "printing/features/colors/black"
+          },
+          {
+            "variable": "variables/features/surface-finish",
+            "surface": "outside",
+            "values": [
+              "printing/features/surface-finish/lamination/matte",
+              "printing/features/embellishments/spot-uv-varnish"
+            ]
+          },
+          {
+            "variable": "variables/order/quantity",
+            "value": 500
+          },
+          {
+            "variable": "variables/order/vendor",
+            "value": "vendors/example-print"
+          }
+        ]
+      },
+      "canonical": "ptpge-cfs/1:offer;product=ordering/products/brochures;variables/configuration/format=printing/configurations/formats/a-series/a5;variables/configuration/page-count=8;variables/configuration/setup-model=printing/configurations/setup-models/folded-sheet/accordion-fold;variables/features/color-mode@inside=printing/features/colors/black;variables/features/color-mode@outside=printing/features/colors/cmyk;variables/features/surface-finish@outside=printing/features/surface-finish/lamination/matte>printing/features/embellishments/spot-uv-varnish;variables/order/quantity=500;variables/order/vendor=vendors/example-print;variables/substrate/substrate-type=printing/substrates/sheet-materials/paper;variables/substrate/substrate-weight=170",
+      "length": 735,
+      "sha256": "8051ddbe0b2717ca852fde40265fc9d836546c244dc65bf0507a829336df9c36",
+      "short": "8051ddbe0b2717ca"
+    },
+    {
+      "id": "brochure-request-drops-vendor",
+      "description": "A request never contains the vendor: the result equals brochure-request.",
+      "profile": "request",
+      "input": {
+        "product": "https://ptpge.org/v1/ordering/products/brochures",
+        "bindings": [
+          {
+            "variable": "variables/configuration/setup-model",
+            "value": "printing/configurations/setup-models/folded-sheet/accordion-fold"
+          },
+          {
+            "variable": "variables/configuration/page-count",
+            "value": 8
+          },
+          {
+            "variable": "variables/configuration/format",
+            "value": "printing/configurations/formats/a-series/a5"
+          },
+          {
+            "variable": "variables/substrate/substrate-type",
+            "value": "printing/substrates/sheet-materials/paper"
+          },
+          {
+            "variable": "variables/substrate/substrate-weight",
+            "value": 170
+          },
+          {
+            "variable": "variables/features/color-mode",
+            "surface": "outside",
+            "value": "printing/features/colors/cmyk"
+          },
+          {
+            "variable": "variables/features/color-mode",
+            "surface": "inside",
+            "value": "printing/features/colors/black"
+          },
+          {
+            "variable": "variables/features/surface-finish",
+            "surface": "outside",
+            "values": [
+              "printing/features/surface-finish/lamination/matte",
+              "printing/features/embellishments/spot-uv-varnish"
+            ]
+          },
+          {
+            "variable": "variables/order/quantity",
+            "value": 500
+          },
+          {
+            "variable": "variables/order/vendor",
+            "value": "vendors/example-print"
+          }
+        ]
+      },
+      "canonical": "ptpge-cfs/1:request;product=ordering/products/brochures;variables/configuration/format=printing/configurations/formats/a-series/a5;variables/configuration/page-count=8;variables/configuration/setup-model=printing/configurations/setup-models/folded-sheet/accordion-fold;variables/features/color-mode@inside=printing/features/colors/black;variables/features/color-mode@outside=printing/features/colors/cmyk;variables/features/surface-finish@outside=printing/features/surface-finish/lamination/matte>printing/features/embellishments/spot-uv-varnish;variables/order/quantity=500;variables/substrate/substrate-type=printing/substrates/sheet-materials/paper;variables/substrate/substrate-weight=170",
+      "length": 692,
+      "sha256": "0f1d3545a9ae342d5ede618b6328eed8a886819b278a5cafabd2ef854458e960",
+      "short": "0f1d3545a9ae342d",
+      "sameAs": "brochure-request"
+    },
+    {
+      "id": "business-card",
+      "description": "A registered product, 13 statements: ptpge.org/f/5b6e17b529e7134b7e9d6c151f0a1f2754f56198bf63b51065911a02437b1c61",
+      "profile": "spec",
+      "input": {
+        "product": "ordering/products/business-cards",
+        "bindings": [
+          {
+            "variable": "variables/compliance/certification",
+            "value": "printing/standards/certifications/environmental/nordic-swan-ecolabel"
+          },
+          {
+            "variable": "variables/configuration/format",
+            "value": "printing/configurations/formats/business-cards/business-card-eu"
+          },
+          {
+            "variable": "variables/configuration/orientation",
+            "value": "printing/configurations/orientation/landscape"
+          },
+          {
+            "variable": "variables/configuration/setup-model",
+            "value": "printing/configurations/setup-models/flat-sheet"
+          },
+          {
+            "variable": "variables/features/color-mode",
+            "surface": "back",
+            "value": "printing/features/colors/cmyk"
+          },
+          {
+            "variable": "variables/features/color-mode",
+            "surface": "front",
+            "value": "printing/features/colors/cmyk"
+          },
+          {
+            "variable": "variables/substrate/substrate-class",
+            "value": "printing/substrates/sheet-materials/paper/paper-classes/ps5-wood-free-uncoated"
+          },
+          {
+            "variable": "variables/substrate/substrate-coating",
+            "value": "printing/substrates/sheet-materials/paper/paper-coatings/uncoated"
+          },
+          {
+            "variable": "variables/substrate/substrate-color",
+            "value": "printing/substrates/sheet-materials/paper/paper-color-shades/white-paper"
+          },
+          {
+            "variable": "variables/substrate/substrate-fibre",
+            "value": "printing/substrates/sheet-materials/paper/paper-fibre/fresh-fibre"
+          },
+          {
+            "variable": "variables/substrate/substrate-finish",
+            "value": "printing/substrates/sheet-materials/paper/paper-surfaces/matte-paper"
+          },
+          {
+            "variable": "variables/substrate/substrate-type",
+            "value": "printing/substrates/sheet-materials/paper"
+          },
+          {
+            "variable": "variables/substrate/substrate-weight",
+            "value": "300"
+          }
+        ]
+      },
+      "canonical": "ptpge-cfs/1:spec;product=ordering/products/business-cards;variables/compliance/certification=printing/standards/certifications/environmental/nordic-swan-ecolabel;variables/configuration/format=printing/configurations/formats/business-cards/business-card-eu;variables/configuration/orientation=printing/configurations/orientation/landscape;variables/configuration/setup-model=printing/configurations/setup-models/flat-sheet;variables/features/color-mode@back=printing/features/colors/cmyk;variables/features/color-mode@front=printing/features/colors/cmyk;variables/substrate/substrate-class=printing/substrates/sheet-materials/paper/paper-classes/ps5-wood-free-uncoated;variables/substrate/substrate-coating=printing/substrates/sheet-materials/paper/paper-coatings/uncoated;variables/substrate/substrate-color=printing/substrates/sheet-materials/paper/paper-color-shades/white-paper;variables/substrate/substrate-fibre=printing/substrates/sheet-materials/paper/paper-fibre/fresh-fibre;variables/substrate/substrate-finish=printing/substrates/sheet-materials/paper/paper-surfaces/matte-paper;variables/substrate/substrate-type=printing/substrates/sheet-materials/paper;variables/substrate/substrate-weight=300",
+      "length": 1207,
+      "sha256": "5b6e17b529e7134b7e9d6c151f0a1f2754f56198bf63b51065911a02437b1c61",
+      "short": "5b6e17b529e7134b"
+    },
+    {
+      "id": "business-card-reversed-input",
+      "description": "The same statements given in reverse order: sorting makes the input order irrelevant.",
+      "profile": "spec",
+      "input": {
+        "product": "ordering/products/business-cards",
+        "bindings": [
+          {
+            "variable": "variables/substrate/substrate-weight",
+            "value": "300"
+          },
+          {
+            "variable": "variables/substrate/substrate-type",
+            "value": "printing/substrates/sheet-materials/paper"
+          },
+          {
+            "variable": "variables/substrate/substrate-finish",
+            "value": "printing/substrates/sheet-materials/paper/paper-surfaces/matte-paper"
+          },
+          {
+            "variable": "variables/substrate/substrate-fibre",
+            "value": "printing/substrates/sheet-materials/paper/paper-fibre/fresh-fibre"
+          },
+          {
+            "variable": "variables/substrate/substrate-color",
+            "value": "printing/substrates/sheet-materials/paper/paper-color-shades/white-paper"
+          },
+          {
+            "variable": "variables/substrate/substrate-coating",
+            "value": "printing/substrates/sheet-materials/paper/paper-coatings/uncoated"
+          },
+          {
+            "variable": "variables/substrate/substrate-class",
+            "value": "printing/substrates/sheet-materials/paper/paper-classes/ps5-wood-free-uncoated"
+          },
+          {
+            "variable": "variables/features/color-mode",
+            "surface": "front",
+            "value": "printing/features/colors/cmyk"
+          },
+          {
+            "variable": "variables/features/color-mode",
+            "surface": "back",
+            "value": "printing/features/colors/cmyk"
+          },
+          {
+            "variable": "variables/configuration/setup-model",
+            "value": "printing/configurations/setup-models/flat-sheet"
+          },
+          {
+            "variable": "variables/configuration/orientation",
+            "value": "printing/configurations/orientation/landscape"
+          },
+          {
+            "variable": "variables/configuration/format",
+            "value": "printing/configurations/formats/business-cards/business-card-eu"
+          },
+          {
+            "variable": "variables/compliance/certification",
+            "value": "printing/standards/certifications/environmental/nordic-swan-ecolabel"
+          }
+        ]
+      },
+      "canonical": "ptpge-cfs/1:spec;product=ordering/products/business-cards;variables/compliance/certification=printing/standards/certifications/environmental/nordic-swan-ecolabel;variables/configuration/format=printing/configurations/formats/business-cards/business-card-eu;variables/configuration/orientation=printing/configurations/orientation/landscape;variables/configuration/setup-model=printing/configurations/setup-models/flat-sheet;variables/features/color-mode@back=printing/features/colors/cmyk;variables/features/color-mode@front=printing/features/colors/cmyk;variables/substrate/substrate-class=printing/substrates/sheet-materials/paper/paper-classes/ps5-wood-free-uncoated;variables/substrate/substrate-coating=printing/substrates/sheet-materials/paper/paper-coatings/uncoated;variables/substrate/substrate-color=printing/substrates/sheet-materials/paper/paper-color-shades/white-paper;variables/substrate/substrate-fibre=printing/substrates/sheet-materials/paper/paper-fibre/fresh-fibre;variables/substrate/substrate-finish=printing/substrates/sheet-materials/paper/paper-surfaces/matte-paper;variables/substrate/substrate-type=printing/substrates/sheet-materials/paper;variables/substrate/substrate-weight=300",
+      "length": 1207,
+      "sha256": "5b6e17b529e7134b7e9d6c151f0a1f2754f56198bf63b51065911a02437b1c61",
+      "short": "5b6e17b529e7134b",
+      "sameAs": "business-card"
+    },
+    {
+      "id": "business-card-full-uris",
+      "description": "The same statements given as full URIs: a token is the address relative to https://ptpge.org/v1/.",
+      "profile": "spec",
+      "input": {
+        "product": "https://ptpge.org/v1/ordering/products/business-cards",
+        "bindings": [
+          {
+            "variable": "https://ptpge.org/v1/variables/compliance/certification",
+            "value": "https://ptpge.org/v1/printing/standards/certifications/environmental/nordic-swan-ecolabel"
+          },
+          {
+            "variable": "https://ptpge.org/v1/variables/configuration/format",
+            "value": "https://ptpge.org/v1/printing/configurations/formats/business-cards/business-card-eu"
+          },
+          {
+            "variable": "https://ptpge.org/v1/variables/configuration/orientation",
+            "value": "https://ptpge.org/v1/printing/configurations/orientation/landscape"
+          },
+          {
+            "variable": "https://ptpge.org/v1/variables/configuration/setup-model",
+            "value": "https://ptpge.org/v1/printing/configurations/setup-models/flat-sheet"
+          },
+          {
+            "variable": "https://ptpge.org/v1/variables/features/color-mode",
+            "surface": "back",
+            "value": "https://ptpge.org/v1/printing/features/colors/cmyk"
+          },
+          {
+            "variable": "https://ptpge.org/v1/variables/features/color-mode",
+            "surface": "front",
+            "value": "https://ptpge.org/v1/printing/features/colors/cmyk"
+          },
+          {
+            "variable": "https://ptpge.org/v1/variables/substrate/substrate-class",
+            "value": "https://ptpge.org/v1/printing/substrates/sheet-materials/paper/paper-classes/ps5-wood-free-uncoated"
+          },
+          {
+            "variable": "https://ptpge.org/v1/variables/substrate/substrate-coating",
+            "value": "https://ptpge.org/v1/printing/substrates/sheet-materials/paper/paper-coatings/uncoated"
+          },
+          {
+            "variable": "https://ptpge.org/v1/variables/substrate/substrate-color",
+            "value": "https://ptpge.org/v1/printing/substrates/sheet-materials/paper/paper-color-shades/white-paper"
+          },
+          {
+            "variable": "https://ptpge.org/v1/variables/substrate/substrate-fibre",
+            "value": "https://ptpge.org/v1/printing/substrates/sheet-materials/paper/paper-fibre/fresh-fibre"
+          },
+          {
+            "variable": "https://ptpge.org/v1/variables/substrate/substrate-finish",
+            "value": "https://ptpge.org/v1/printing/substrates/sheet-materials/paper/paper-surfaces/matte-paper"
+          },
+          {
+            "variable": "https://ptpge.org/v1/variables/substrate/substrate-type",
+            "value": "https://ptpge.org/v1/printing/substrates/sheet-materials/paper"
+          },
+          {
+            "variable": "https://ptpge.org/v1/variables/substrate/substrate-weight",
+            "value": "https://ptpge.org/v1/300"
+          }
+        ]
+      },
+      "canonical": "ptpge-cfs/1:spec;product=ordering/products/business-cards;variables/compliance/certification=printing/standards/certifications/environmental/nordic-swan-ecolabel;variables/configuration/format=printing/configurations/formats/business-cards/business-card-eu;variables/configuration/orientation=printing/configurations/orientation/landscape;variables/configuration/setup-model=printing/configurations/setup-models/flat-sheet;variables/features/color-mode@back=printing/features/colors/cmyk;variables/features/color-mode@front=printing/features/colors/cmyk;variables/substrate/substrate-class=printing/substrates/sheet-materials/paper/paper-classes/ps5-wood-free-uncoated;variables/substrate/substrate-coating=printing/substrates/sheet-materials/paper/paper-coatings/uncoated;variables/substrate/substrate-color=printing/substrates/sheet-materials/paper/paper-color-shades/white-paper;variables/substrate/substrate-fibre=printing/substrates/sheet-materials/paper/paper-fibre/fresh-fibre;variables/substrate/substrate-finish=printing/substrates/sheet-materials/paper/paper-surfaces/matte-paper;variables/substrate/substrate-type=printing/substrates/sheet-materials/paper;variables/substrate/substrate-weight=300",
+      "length": 1207,
+      "sha256": "5b6e17b529e7134b7e9d6c151f0a1f2754f56198bf63b51065911a02437b1c61",
+      "short": "5b6e17b529e7134b",
+      "sameAs": "business-card"
+    },
+    {
+      "id": "byte-order",
+      "description": "Statements are sorted bytewise by their left-hand side: a prefix first, then hyphen, full stop, slash, digit, at-sign, letter.",
+      "profile": "spec",
+      "input": {
+        "product": "ordering/products/test",
+        "bindings": [
+          {
+            "variable": "variables/test/aa",
+            "value": "printing/test/v"
+          },
+          {
+            "variable": "variables/test/a",
+            "surface": "x",
+            "value": "printing/test/v"
+          },
+          {
+            "variable": "variables/test/a0",
+            "value": "printing/test/v"
+          },
+          {
+            "variable": "variables/test/a/b",
+            "value": "printing/test/v"
+          },
+          {
+            "variable": "variables/test/a.b",
+            "value": "printing/test/v"
+          },
+          {
+            "variable": "variables/test/a-b",
+            "value": "printing/test/v"
+          },
+          {
+            "variable": "variables/test/a",
+            "value": "printing/test/v"
+          }
+        ]
+      },
+      "canonical": "ptpge-cfs/1:spec;product=ordering/products/test;variables/test/a=printing/test/v;variables/test/a-b=printing/test/v;variables/test/a.b=printing/test/v;variables/test/a/b=printing/test/v;variables/test/a0=printing/test/v;variables/test/a@x=printing/test/v;variables/test/aa=printing/test/v",
+      "length": 288,
+      "sha256": "1a95ea4284a59046d712aa8a9321a4fc02a32b1841b8305f8135d12cd73593f6",
+      "short": "1a95ea4284a59046",
+      "synthetic": true
+    },
+    {
+      "id": "unordered-set",
+      "description": "An unordered set is sorted bytewise and joined with +. A repeated value is kept once per instance.",
+      "profile": "spec",
+      "input": {
+        "product": "ordering/products/flyers",
+        "bindings": [
+          {
+            "variable": "variables/configuration/setup-model",
+            "value": "printing/configurations/setup-models/flat-sheet"
+          },
+          {
+            "variable": "variables/features/color-mode",
+            "surface": "front",
+            "values": [
+              "printing/features/colors/spot-color",
+              "printing/features/colors/cmyk",
+              "printing/features/colors/spot-color"
+            ]
+          }
+        ]
+      },
+      "canonical": "ptpge-cfs/1:spec;product=ordering/products/flyers;variables/configuration/setup-model=printing/configurations/setup-models/flat-sheet;variables/features/color-mode@front=printing/features/colors/cmyk+printing/features/colors/spot-color+printing/features/colors/spot-color",
+      "length": 271,
+      "sha256": "39ae12d9d776140a3eaff04d80e6f37d6cd152fbdc3b569e122a088df632d51d",
+      "short": "39ae12d9d776140a"
+    },
+    {
+      "id": "ordered-stack",
+      "description": "An ordered stack keeps the order given and is joined with >.",
+      "profile": "spec",
+      "input": {
+        "product": "ordering/products/flyers",
+        "bindings": [
+          {
+            "variable": "variables/configuration/setup-model",
+            "value": "printing/configurations/setup-models/flat-sheet"
+          },
+          {
+            "variable": "variables/features/surface-finish",
+            "surface": "front",
+            "values": [
+              "printing/features/surface-finish/lamination/matte",
+              "printing/features/embellishments/spot-uv-varnish"
+            ]
+          }
+        ]
+      },
+      "canonical": "ptpge-cfs/1:spec;product=ordering/products/flyers;variables/configuration/setup-model=printing/configurations/setup-models/flat-sheet;variables/features/surface-finish@front=printing/features/surface-finish/lamination/matte>printing/features/embellishments/spot-uv-varnish",
+      "length": 272,
+      "sha256": "329d8decff58f3b5ef7ac70be6748ca9947d362c3b67bd0dc6812ad3eb64abdc",
+      "short": "329d8decff58f3b5"
+    },
+    {
+      "id": "ordered-stack-reversed",
+      "description": "The same stack in the opposite order is a different product: a different string and a different fingerprint.",
+      "profile": "spec",
+      "input": {
+        "product": "ordering/products/flyers",
+        "bindings": [
+          {
+            "variable": "variables/configuration/setup-model",
+            "value": "printing/configurations/setup-models/flat-sheet"
+          },
+          {
+            "variable": "variables/features/surface-finish",
+            "surface": "front",
+            "values": [
+              "printing/features/embellishments/spot-uv-varnish",
+              "printing/features/surface-finish/lamination/matte"
+            ]
+          }
+        ]
+      },
+      "canonical": "ptpge-cfs/1:spec;product=ordering/products/flyers;variables/configuration/setup-model=printing/configurations/setup-models/flat-sheet;variables/features/surface-finish@front=printing/features/embellishments/spot-uv-varnish>printing/features/surface-finish/lamination/matte",
+      "length": 272,
+      "sha256": "add6373e8b2259e609db0d60d538966c86bad35069f796a5d9cd2563265da1c3",
+      "short": "add6373e8b2259e6",
+      "differsFrom": "ordered-stack"
+    },
+    {
+      "id": "numbers",
+      "description": "Numbers in minimal form: 300.0 becomes 300, 148.50 becomes 148.5, 1e2 becomes 100.",
+      "profile": "spec",
+      "input": {
+        "product": "ordering/products/flyers",
+        "bindings": [
+          {
+            "variable": "variables/configuration/setup-model",
+            "value": "printing/configurations/setup-models/flat-sheet"
+          },
+          {
+            "variable": "variables/substrate/substrate-weight",
+            "value": 300.0
+          },
+          {
+            "variable": "variables/configuration/custom-width",
+            "value": 148.5
+          },
+          {
+            "variable": "variables/configuration/custom-height",
+            "value": 100.0
+          },
+          {
+            "variable": "variables/configuration/page-count",
+            "value": 8
+          }
+        ]
+      },
+      "canonical": "ptpge-cfs/1:spec;product=ordering/products/flyers;variables/configuration/custom-height=100;variables/configuration/custom-width=148.5;variables/configuration/page-count=8;variables/configuration/setup-model=printing/configurations/setup-models/flat-sheet;variables/substrate/substrate-weight=300",
+      "length": 296,
+      "sha256": "92443bf45b58ba0e9fc07a32d4af34eb1025b2186bf0c79e9336791f95b82417",
+      "short": "92443bf45b58ba0e"
+    },
+    {
+      "id": "number-set",
+      "description": "Numbers in an unordered set are sorted as their serialized text: 10, then 100, then 9.",
+      "profile": "spec",
+      "input": {
+        "product": "ordering/products/flyers",
+        "bindings": [
+          {
+            "variable": "variables/configuration/setup-model",
+            "value": "printing/configurations/setup-models/flat-sheet"
+          },
+          {
+            "variable": "variables/test/n",
+            "values": [
+              9,
+              10,
+              100
+            ]
+          }
+        ]
+      },
+      "canonical": "ptpge-cfs/1:spec;product=ordering/products/flyers;variables/configuration/setup-model=printing/configurations/setup-models/flat-sheet;variables/test/n=10+100+9",
+      "length": 159,
+      "sha256": "59b0b1a7884ccb4231f7f7f37dc3584e4e9e508542a726157e175520ee9abcf6",
+      "short": "59b0b1a7884ccb42",
+      "synthetic": true
+    }
+  ],
+  "refusals": [
+    {
+      "id": "duplicate-statement",
+      "description": "The same left-hand side occurs twice.",
+      "profile": "spec",
+      "input": {
+        "product": "ordering/products/flyers",
+        "bindings": [
+          {
+            "variable": "variables/configuration/setup-model",
+            "value": "printing/configurations/setup-models/flat-sheet"
+          },
+          {
+            "variable": "variables/configuration/setup-model",
+            "value": "printing/configurations/setup-models/flat-sheet"
+          }
+        ]
+      },
+      "refused": true
+    },
+    {
+      "id": "uppercase-token",
+      "description": "A token contains a character outside a-z 0-9 . / -",
+      "profile": "spec",
+      "input": {
+        "product": "ordering/products/flyers",
+        "bindings": [
+          {
+            "variable": "variables/configuration/setup-model",
+            "value": "printing/configurations/setup-models/flat-sheet"
+          },
+          {
+            "variable": "variables/features/color-mode",
+            "surface": "front",
+            "value": "printing/features/colors/CMYK"
+          }
+        ]
+      },
+      "refused": true
+    },
+    {
+      "id": "boolean-value",
+      "description": "Booleans are not valid values.",
+      "profile": "spec",
+      "input": {
+        "product": "ordering/products/flyers",
+        "bindings": [
+          {
+            "variable": "variables/configuration/setup-model",
+            "value": "printing/configurations/setup-models/flat-sheet"
+          },
+          {
+            "variable": "variables/configuration/page-count",
+            "value": true
+          }
+        ]
+      },
+      "refused": true
+    },
+    {
+      "id": "invalid-surface",
+      "description": "A surface slug contains a character outside a-z 0-9 -",
+      "profile": "spec",
+      "input": {
+        "product": "ordering/products/flyers",
+        "bindings": [
+          {
+            "variable": "variables/configuration/setup-model",
+            "value": "printing/configurations/setup-models/flat-sheet"
+          },
+          {
+            "variable": "variables/features/color-mode",
+            "surface": "Front",
+            "value": "printing/features/colors/cmyk"
+          }
+        ]
+      },
+      "refused": true
+    },
+    {
+      "id": "offer-without-vendor",
+      "description": "The offer profile requires a variables/order/vendor statement.",
+      "profile": "offer",
+      "input": {
+        "product": "https://ptpge.org/v1/ordering/products/brochures",
+        "bindings": [
+          {
+            "variable": "variables/configuration/setup-model",
+            "value": "printing/configurations/setup-models/folded-sheet/accordion-fold"
+          },
+          {
+            "variable": "variables/configuration/page-count",
+            "value": 8
+          },
+          {
+            "variable": "variables/configuration/format",
+            "value": "printing/configurations/formats/a-series/a5"
+          },
+          {
+            "variable": "variables/substrate/substrate-type",
+            "value": "printing/substrates/sheet-materials/paper"
+          },
+          {
+            "variable": "variables/substrate/substrate-weight",
+            "value": 170
+          },
+          {
+            "variable": "variables/features/color-mode",
+            "surface": "outside",
+            "value": "printing/features/colors/cmyk"
+          },
+          {
+            "variable": "variables/features/color-mode",
+            "surface": "inside",
+            "value": "printing/features/colors/black"
+          },
+          {
+            "variable": "variables/features/surface-finish",
+            "surface": "outside",
+            "values": [
+              "printing/features/surface-finish/lamination/matte",
+              "printing/features/embellishments/spot-uv-varnish"
+            ]
+          },
+          {
+            "variable": "variables/order/quantity",
+            "value": 500
+          }
+        ]
+      },
+      "refused": true
+    },
+    {
+      "id": "unknown-profile",
+      "description": "quote is not a profile; a quote carries the request fingerprint.",
+      "profile": "quote",
+      "input": {
+        "product": "https://ptpge.org/v1/ordering/products/brochures",
+        "bindings": [
+          {
+            "variable": "variables/configuration/setup-model",
+            "value": "printing/configurations/setup-models/folded-sheet/accordion-fold"
+          },
+          {
+            "variable": "variables/configuration/page-count",
+            "value": 8
+          },
+          {
+            "variable": "variables/configuration/format",
+            "value": "printing/configurations/formats/a-series/a5"
+          },
+          {
+            "variable": "variables/substrate/substrate-type",
+            "value": "printing/substrates/sheet-materials/paper"
+          },
+          {
+            "variable": "variables/substrate/substrate-weight",
+            "value": 170
+          },
+          {
+            "variable": "variables/features/color-mode",
+            "surface": "outside",
+            "value": "printing/features/colors/cmyk"
+          },
+          {
+            "variable": "variables/features/color-mode",
+            "surface": "inside",
+            "value": "printing/features/colors/black"
+          },
+          {
+            "variable": "variables/features/surface-finish",
+            "surface": "outside",
+            "values": [
+              "printing/features/surface-finish/lamination/matte",
+              "printing/features/embellishments/spot-uv-varnish"
+            ]
+          },
+          {
+            "variable": "variables/order/quantity",
+            "value": 500
+          }
+        ]
+      },
+      "refused": true
+    }
+  ]
+}

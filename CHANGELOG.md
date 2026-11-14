@@ -6,6 +6,11 @@ Model Context Protocol. Endpoint: `mcp.ptpge.org`.
 Versioning: **semver** (software). Dates reflect the project work log.
 See SD-0044 for the versioning & changelog policy.
 
+## 0.42.3 — 2026-11-14
+
+- `ptpge_fingerprint`: only the `spec` profile carries a `resolverUrl` (and a QR). A request fingerprint is kept by its parties and is not published in the public register (SD-0108); the link on it led to «not registered». The request entry now carries a `registerNote` instead, and the `registration` text says which profile is registered.
+- Public **ptpge-cfs/1 test vectors**: `tests/vectors/ptpge-cfs1-test-vectors.json` — 13 vectors and 6 refusals (worked example in three profiles, a registered product, input order, full URIs, bytewise sorting, sets, ordered stacks, numbers). `tests/test_cfs_vectors.py` reproduces them. Generated in the specification repository from the reference implementation and cross-checked against this server and a third implementation.
+
 ## 0.42.2 — 2026-11-04
 
 - check: a GutenLex-hosted storefront (<slug>.gutenlex.store) whose document the register points at passes the identity step with a note, instead of «register entry points at <domain>, not <host>» (Moderna Printing before its own domain).
