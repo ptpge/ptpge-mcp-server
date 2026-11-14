@@ -2,13 +2,13 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "org.ptpge/mcp-server",
   "title": "PTPGE",
-  "description": "The open vocabulary of print for AI agents: terms, product envelopes, validation, fingerprint.",
+  "description": "The open specification of print for AI agents: terms, templates, validation, fingerprint, vendors.",
   "websiteUrl": "https://ptpge.org/developers/",
   "repository": {
     "url": "https://github.com/ptpge/ptpge-mcp-server",
     "source": "github"
   },
-  "version": "0.39.0",
+  "version": "0.42.2",
   "remotes": [
     {
       "type": "streamable-http",

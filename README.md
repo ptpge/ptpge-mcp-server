@@ -1,13 +1,15 @@
 # PTPGE MCP Server
 
 A read-only [Model Context Protocol](https://modelcontextprotocol.io) server that exposes the
-[PTPGE specification](https://ptpge.org) — the open vocabulary of print — to AI agents.
+[PTPGE specification](https://ptpge.org) — the open specification of print — to AI agents.
 
 The vocabulary (terms with permanent URIs, product templates, variables, schemas and registers) is
 published under CC BY 4.0 at `https://api.ptpge.org/v1/`. This server loads it, keeps it in memory,
 reloads when the dataset version changes, and offers it to agents as a small set of MCP tools:
 search a term, read a term, read a product envelope, validate a configuration, resolve a colour
-notation, compute and expand a configuration fingerprint (`ptpge-cfs/1`).
+notation, compute and expand a configuration fingerprint (`ptpge-cfs/1`), validate a document, check
+what an agent finds on a domain, and find the print shops and makers that have published under the
+specification.
 
 Live, open, no key: `https://mcp.ptpge.org/mcp` (Streamable HTTP). `open.mcp.ptpge.org` is an alias.
 
@@ -32,6 +34,10 @@ Then ask, in any language: «What is a roll fold?» or «Fingerprint an A4 tri-f
 | `ptpge_resolve_color_notation` | `4/4`, `4/1`, `1/0` … → ink counts per face in vocabulary terms. |
 | `ptpge_fingerprint` | Canonicalise a validated configuration and compute its `ptpge-cfs/1` fingerprint (spec and offer). |
 | `ptpge_expand_fingerprint` | A fingerprint back to its configuration, from the register at `ptpge.org/f/`. |
+| `ptpge_validate_document` | Validate one document — vendor declaration, supplier catalogue, request, quote or UCP manifest — against its published JSON Schema and the vocabulary; for requests and quotes the fingerprints are recomputed and must match. |
+| `ptpge_check_domain` | What does an agent find on this domain? Fetches the UCP manifest, the vendor declaration, the register identity and (for makers) the supplier catalogue, and validates each. Returns a verdict with what is missing. |
+| `ptpge_find_vendors` | Who can make this? Reads the vendor register and each claimed print shop's own declaration, and filters by country, product template, printing technology, certification or substrate. Never ranked, never priced. |
+| `ptpge_find_suppliers` | Makers in the supplier register — press and equipment builders, paper mills — with what each makes and, where claimed, its own catalogue. |
 
 Responses are plain JSON. The `/playground` page lets you watch an agent run the loop from a free-text
 order to a fingerprint, every tool call in the transcript.
@@ -86,6 +92,8 @@ ptpge_mcp/
 ├── colornotation.py    # 4/4-style notation → terms
 ├── semantic.py         # embedding search (term_embeddings.npz)
 ├── registerclient.py   # ptpge.org/f/ register client
+├── check.py, checkpage.py   # domain check (manifest, declaration, identity, catalogue)
+├── find.py             # find vendors / suppliers from the registers and their own documents
 ├── playground.py, learningpage.py, missreport.py
 └── _frame.py           # ptpge.org site frame (generated; do not edit)
 tests/
