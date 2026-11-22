@@ -58,5 +58,6 @@ def test_press_level_override_beats_line_default():
     ln["presses"][0]["operated"] = "own"         # the press is ours, the rest of the line is not
     by = {r["name"]: r for r in derive(d)}
     bc = by["Business Cards 85×55"]
-    assert bc["steps"][0] == {"step": "printing", "operated": "own", "site": None}
+    # the declaration this test reads (trykkverk.no) has had production sites since 2.11 — the step carries the line's site
+    assert bc["steps"][0] == {"step": "printing", "operated": "own", "site": ln.get("site")}
     assert bc["production"] in ("in-house", "partly-outsourced")
