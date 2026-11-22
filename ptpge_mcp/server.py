@@ -667,9 +667,12 @@ TOOL_DESCRIPTORS: list[Tool] = [
             "(/.well-known/ptpge/declaration.json — the file is the source) and filters on what the documents say: "
             "country (ISO 3166-1 alpha-2), product template (e.g. ordering/products/booklets or just «booklets»), printing "
             "technology (a term under printing/technologies/printing-technologies — a parent matches its children, so "
-            "«digital» finds laser and inkjet), certification (e.g. nordic-swan-ecolabel), substrate, or free text on name/city. "
+            "«digital» finds laser and inkjet), certification (e.g. nordic-swan-ecolabel), substrate, membership of a network or "
+            "association (`member_of`, an identity under /v1/organizations/), or free text on name/city. "
             "Returns each matching shop with its identity, countries and cities, products, technologies, certifications, the "
-            "matching offerings (minimum quantity, lead time) and the doors an agent needs next: the declaration, the UCP "
+            "matching offerings (minimum quantity, lead time), any `relations` it states — named production partners, "
+            "organizations it belongs to, vendors it produces for, each marked confirmed only when the other party points "
+            "back — and the doors an agent needs next: the declaration, the UCP "
             "manifest, the register entry. Never ranked, never priced — for price and an order use the shop's own MCP endpoint "
             "from its manifest; the spec fingerprint is the same key everywhere. Read-only; cached ten minutes; nothing stored."
         ),
@@ -681,6 +684,7 @@ TOOL_DESCRIPTORS: list[Tool] = [
                 "technology": {"type": "string", "description": "Printing technology term: URI, path or slug (offset, digital, laser, uv-inkjet …)."},
                 "certification": {"type": "string", "description": "Certification term: URI, path or slug (nordic-swan-ecolabel, fsc, trykt-i-norge …)."},
                 "substrate": {"type": "string", "description": "Substrate term: URI, path or slug (paper, cardboard, vinyl …)."},
+                "member_of": {"type": "string", "description": "Organization the shop states it belongs to: URI, /v1/ path or slug under organizations/. Matches the shop's own statement; relations.memberOf[].status says whether the organization confirms it."},
                 "text": {"type": "string", "description": "Free text matched against name, legal name, domain and cities."},
                 "limit": {"type": "integer", "default": 20, "minimum": 1, "maximum": 50},
                 "language": {"type": "string", "default": "en"},

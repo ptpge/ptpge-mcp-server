@@ -264,7 +264,7 @@ def _vocab_check(doc: dict, cache, step: Step, skip: set[str]) -> int:
         return 0
     seen: set[str] = set()
     for path, uri in _iter_term_uris(doc):
-        if uri in skip or uri.startswith((TERM_PREFIX + "suppliers/", TERM_PREFIX + "vendors/", TERM_PREFIX + "schemas/")):
+        if uri in skip or uri.startswith((TERM_PREFIX + "suppliers/", TERM_PREFIX + "vendors/", TERM_PREFIX + "organizations/", TERM_PREFIX + "schemas/")):
             continue
         if uri in seen:
             continue
@@ -471,6 +471,7 @@ def check_domain(domain: str, cache=None, document: str | None = None) -> dict:
                     for var in (off.get("supports") or {}):
                         check_supports_key(var, cache, pt, f"offerings[{i}].supports", s2.errors)
                 _check_sites(decl, s2.errors)
+                _check_relations(decl, s2.errors)
                 n = _vocab_check(decl, cache, s2, skip={declared_identity} if declared_identity else set())
                 s2.detail = f"Valid vendor-declaration/1 · {n} term URIs checked." if not s2.errors else f"vendor-declaration/1: {len(s2.errors)} error(s)."
                 if cache is None:
@@ -490,6 +491,7 @@ def check_domain(domain: str, cache=None, document: str | None = None) -> dict:
                     "substrateCount": len(subs),
                     "lineCount": len(lines),
                     "production": _production_view(decl),
+                    "relations": _relations_view(client, decl),
                     "modified": decl.get("modified"),
                     "logo": bool(decl.get("logo")),
                     # SD-0105: what the declaration says, in vocabulary labels — read live, never stored.
@@ -613,6 +615,24 @@ def _production_view(decl: dict) -> dict | None:
         return None
 
 
+def _check_relations(decl: dict, errors: list) -> None:
+    """22.11.2026: what the schema cannot say — a partner named on equipment the vendor runs itself, a pointer to oneself."""
+    try:
+        from .relations import problems
+        errors.extend(problems(decl))
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def _relations_view(client, decl: dict) -> dict | None:
+    """Partners, memberships and customers as stated, each resolved against the other party's own document."""
+    try:
+        from .find import relations_view
+        return relations_view(client, decl)
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def _check_sites(decl: dict, errors: list) -> None:
     """SD-0114: sites[] ids unique; line.site must point at one."""
     ids = [s.get("id") for s in (decl.get("sites") or []) if isinstance(s, dict)]
@@ -673,7 +693,13 @@ def validate_document(doc: Any, cache=None) -> dict:
             for var in (off.get("supports") or {}):
                 check_supports_key(var, cache, pt, f"offerings[{i}].supports", out["errors"])
         _check_sites(doc, out["errors"])
+    if key == "vendor-declaration/1":
+        _check_relations(doc, out["errors"])
     if key == "vendor-declaration/1" and not out["errors"]:
+        with _client() as client:
+            rv = _relations_view(client, doc)
+        if rv:
+            out["relations"] = rv
         # TN-2: production status per offering — in-house / partly / outsourced, derived from the equipment
         from .production import derive as _derive, summary as _summary
         try:

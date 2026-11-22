@@ -18,6 +18,8 @@ from urllib.parse import urlparse
 
 import httpx
 
+from .relations import partners_named as _partners_named
+
 API = "https://api.ptpge.org/v1/"
 V1 = "https://ptpge.org/v1/"
 _TTL = 600.0
@@ -80,7 +82,54 @@ def _doc_url(entry: dict, kind: str) -> str | None:
     return f"https://{d}/.well-known/ptpge/{'declaration' if kind == 'vendors' else 'catalogue'}.json"
 
 
+def _name(entry: Any, lang: str = "en") -> str | None:
+    lab = entry.get("label") if isinstance(entry, dict) else None
+    if isinstance(lab, dict):
+        return lab.get(lang) or lab.get("en") or next(iter(lab.values()), None)
+    return entry.get("name") if isinstance(entry, dict) else None
+
+
+def relations_view(client: httpx.Client, decl: dict, lang: str = "en") -> dict | None:
+    """0.43.0 (22.11.2026): the partners, organizations and customers a declaration points at, each with whether the
+    other party points back (the mutual-pointer rule — relations.py). Read live from the two documents; nothing is
+    stored and nobody approves anything. None when the declaration states no relation."""
+    from . import relations as rel
+
+    def entry(uri: str) -> Any:
+        return _get(client, uri.replace(V1, API) + ".jsonld")
+
+    def lookup(uri: str) -> Any:
+        e = entry(uri)
+        if not isinstance(e, dict):
+            return None
+        if uri.startswith(rel.ORG):
+            return e                                   # an organization's half is its register entry
+        url = _doc_url(e, "vendors")                   # a vendor's half is its own declaration
+        return _get(client, url) if (url and e.get("identityClaimed")) else None
+
+    try:
+        rows = rel.derive(decl, lookup)
+    except Exception:  # noqa: BLE001 — a derived view never breaks the reading
+        return None
+    if not rows:
+        return None
+    out: dict[str, list] = {"partners": [], "memberOf": [], "producesFor": []}
+    for r in rows:
+        item = {"identity": r["target"], "name": _name(entry(r["target"]), lang), "status": r["status"]}
+        if r["relation"] == "partner":
+            item["where"] = r["where"]
+            out["partners"].append(item)
+        else:
+            out[r["relation"]].append(item)
+    out = {k: v for k, v in out.items() if v}
+    out["rule"] = ("Each relation is a statement by this vendor. «confirmed» = the other party points back (a partner lists "
+                   "this vendor in producesFor; an organization lists it among its members). «unconfirmed» = the other "
+                   "party was read and does not. «unknown» = the other party's document could not be read.")
+    return out
+
+
 def find_vendors(args: dict, cache=None) -> dict:
+    member_of = (args.get("member_of") or args.get("memberOf") or "").strip() or None
     country = (args.get("country") or "").strip().upper() or None
     product = args.get("product") or None
     technology = args.get("technology") or None
@@ -143,6 +192,8 @@ def find_vendors(args: dict, cache=None) -> dict:
             matched_offers = [o for o in offers if _offer_ok(o)]
             if (product or technology or substrate or certification) and offers and not matched_offers:
                 continue
+            if member_of and not any(_wants(member_of, str(o)) for o in (decl.get("memberOf") or [])):
+                continue
             hay = " ".join([str(decl.get("name") or ""), str(decl.get("legalName") or ""), str(decl.get("domain") or "")] + [str(s.get("city") or "") for s in sites]).lower()
             if text and text not in hay:
                 continue
@@ -162,11 +213,15 @@ def find_vendors(args: dict, cache=None) -> dict:
                 "doors": {"declaration": url, "manifest": f"https://{host}/.well-known/ucp", "register": ident},
                 "modified": decl.get("modified"),
             })
+            if decl.get("memberOf") or decl.get("producesFor") or member_of or _partners_named(decl):
+                rv = relations_view(client, decl, lang)
+                if rv:
+                    results[-1]["relations"] = rv
             if len(results) >= limit:
                 break
     return {
         "query": {k: v for k, v in (("country", country), ("product", product), ("technology", technology), ("certification", certification),
-                                     ("substrate", substrate), ("text", text)) if v},
+                                     ("substrate", substrate), ("member_of", member_of), ("text", text)) if v},
         "considered": considered, "count": len(results), "vendors": results,
         "note": ("Who can — from each shop's own published declaration (the file is the source), never ranked, never priced. "
                  "For price, lead time and an order: fetch the shop's manifest at doors.manifest and use the MCP endpoint it declares; "

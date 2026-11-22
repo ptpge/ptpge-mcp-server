@@ -6,6 +6,14 @@ Model Context Protocol. Endpoint: `mcp.ptpge.org`.
 Versioning: **semver** (software). Dates reflect the project work log.
 See SD-0044 for the versioning & changelog policy.
 
+## 0.43.0 — 2026-11-22
+
+- **Partners and networks** (vendor-declaration/1, 22.11.2026). A declaration may name the partner behind a partner-operated site, press or finishing machine (`partner`), the organizations the vendor belongs to (`memberOf`, identities under the new `/v1/organizations/` register) and the vendors it produces for (`producesFor`). The server reads them and resolves each against the other party's own document — the mutual-pointer rule: **confirmed** when the other party points back, **unconfirmed** when it was read and does not, **unknown** when it could not be read. Nothing is stored and nobody approves a relation.
+- `ptpge_check_domain`: `sees.relations`; a partner named on equipment the vendor operates itself, and a pointer to oneself, are errors. Organization identities are no longer reported as unknown terms.
+- `ptpge_validate_document`: the same checks, and `relations` in the result.
+- `ptpge_find_vendors`: new filter `member_of`; a result carries `relations` when the shop states any.
+- Production status (TN-2): a partner-operated step carries `partner` when one is named, and the offering lists `partners`. `production.py` and `relations.py` are byte-identical copies of the specification repository's `tools/production_status.py` and `tools/relations.py`.
+
 ## 0.42.3 — 2026-11-14
 
 - `ptpge_fingerprint`: only the `spec` profile carries a `resolverUrl` (and a QR). A request fingerprint is kept by its parties and is not published in the public register (SD-0108); the link on it led to «not registered». The request entry now carries a `registerNote` instead, and the `registration` text says which profile is registered.

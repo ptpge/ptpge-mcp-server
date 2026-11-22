@@ -99,6 +99,7 @@ function render(r){
       +(a.identity?'<tr><th>Products</th><td>'+(prods||'—')+'</td></tr>'
       +'<tr><th>Capability</th><td>'+esc(a.lineCount||0)+' production line(s) · '+esc(a.pressCount||0)+' press(es) · '+esc(a.substrateCount||0)+' substrate(s)</td></tr>':'')
       +(a.catalogueItems!=null?'<tr><th>Catalogue</th><td>'+esc(a.catalogueName||'')+' — '+esc(a.catalogueItems)+' items · <a href="'+esc(a.catalogueIdentity)+'" target="_blank" rel="noopener">'+esc(a.catalogueIdentity)+'</a></td></tr>':'')
+      +[['partners','Production partners'],['memberOf','Member of'],['producesFor','Produces for']].map(function(k){var it=(a.relations||{})[k[0]]||[];return it.length?'<tr><th>'+k[1]+'</th><td>'+it.map(function(x){return '<a href="'+esc(x.identity)+'" target="_blank" rel="noopener">'+esc(x.name||String(x.identity).split('/').pop())+'</a> ('+esc(x.status)+')';}).join(' · ')+'</td></tr>':'';}).join('')
       +(a.modified?'<tr><th>Modified</th><td>'+esc(a.modified)+'</td></tr>':'')
       +'</table></div>';
   }
@@ -169,6 +170,12 @@ def render_report_html(r: dict) -> str:
             rows += f'<tr><th>Identity</th><td><a href="{_e(a["identity"])}" rel="noopener">{_e(a["identity"])}</a></td></tr>'
             rows += f'<tr><th>Products</th><td>{prods or "—"}</td></tr>'
             rows += f'<tr><th>Capability</th><td>{_e(a.get("lineCount", 0))} production line(s) · {_e(a.get("pressCount", 0))} press(es) · {_e(a.get("substrateCount", 0))} substrate(s)</td></tr>'
+        rel = a.get("relations") or {}
+        for key, head in (("partners", "Production partners"), ("memberOf", "Member of"), ("producesFor", "Produces for")):
+            items = rel.get(key) or []
+            if items:
+                cell = " · ".join(f'<a href="{_e(x["identity"])}" rel="noopener">{_e(x.get("name") or x["identity"].rsplit("/", 1)[-1])}</a> ({_e(x["status"])})' for x in items)
+                rows += f'<tr><th>{head}</th><td>{cell}</td></tr>'
         if a.get("modified"):
             rows += f'<tr><th>Modified</th><td>{_e(a["modified"])}</td></tr>'
         h += f'<div class="card"><h2>What the agent sees</h2><table class="sees">{rows}</table></div>'

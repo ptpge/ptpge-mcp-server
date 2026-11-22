@@ -27,6 +27,23 @@ def _op(obj: dict | None, default: str) -> str:
     return v if v in ("own", "partner") else default
 
 
+def _partner_of(machines: list, line_op: str, site: dict | None):
+    """22.11.2026: the named partner behind a partner-operated step — the machine's own `partner`, else the site's.
+    None when no partner is named (a partner need not be)."""
+    for m in machines:
+        if isinstance(m, dict) and _op(m, line_op) == "partner" and m.get("partner"):
+            return m["partner"]
+    return (site or {}).get("partner")
+
+
+def _named(step: dict, machines: list, line_op: str, site: dict | None) -> dict:
+    if step["operated"] == "partner":
+        p = _partner_of(machines, line_op, site)
+        if p:
+            step["partner"] = p
+    return step
+
+
 def derive(doc: dict) -> list[dict]:
     cap = doc.get("capability") or {}
     lines = cap.get("lines") or []
@@ -43,9 +60,9 @@ def derive(doc: dict) -> list[dict]:
         presses = line.get("presses") or []
         if presses:
             ops = {_op(p, line_op) for p in presses}
-            steps.append({"step": "printing", "operated": "own" if "own" in ops else "partner", "site": site_id})
+            steps.append(_named({"step": "printing", "operated": "own" if "own" in ops else "partner", "site": site_id}, presses, line_op, sites.get(site_id)))
         else:
-            steps.append({"step": "printing", "operated": line_op, "site": site_id})
+            steps.append(_named({"step": "printing", "operated": line_op, "site": site_id}, [], line_op, sites.get(site_id)))
         # 2. the completions / embellishments the offering supports, limited to what the line performs
         wanted: list[str] = []
         for key, vals in (off.get("supports") or {}).items():
@@ -60,16 +77,16 @@ def derive(doc: dict) -> list[dict]:
                 served = [m for m in machines if uri in (m.get("serves") or [])]
                 if served:
                     ops = {_op(m, line_op) for m in served}
-                    steps.append({"step": uri, "operated": "own" if "own" in ops else "partner", "site": site_id})
+                    steps.append(_named({"step": uri, "operated": "own" if "own" in ops else "partner", "site": site_id}, served, line_op, sites.get(site_id)))
                 else:
-                    steps.append({"step": uri, "operated": line_op, "site": site_id})
+                    steps.append(_named({"step": uri, "operated": line_op, "site": site_id}, [], line_op, sites.get(site_id)))
             elif uri in line_emb:
                 served = [m for m in machines if uri in (m.get("serves") or [])]
                 if served:
                     ops = {_op(m, line_op) for m in served}
-                    steps.append({"step": uri, "operated": "own" if "own" in ops else "partner", "site": site_id})
+                    steps.append(_named({"step": uri, "operated": "own" if "own" in ops else "partner", "site": site_id}, served, line_op, sites.get(site_id)))
                 else:
-                    steps.append({"step": uri, "operated": line_op, "site": site_id})
+                    steps.append(_named({"step": uri, "operated": line_op, "site": site_id}, [], line_op, sites.get(site_id)))
             # a value the line does not perform is a vocabulary/offering question, not a production-status one
         ops_all = {s["operated"] for s in steps}
         production = "in-house" if ops_all == {"own"} else ("outsourced" if ops_all == {"partner"} else "partly-outsourced")
@@ -97,6 +114,7 @@ def derive(doc: dict) -> list[dict]:
             "sites": own_sites, "countries": countries,
             "certificationsCovering": covering,
             "notDocumented": [s["step"] for s in steps if s["operated"] == "partner"],
+            **({"partners": sorted({s["partner"] for s in steps if s.get("partner")})} if any(s.get("partner") for s in steps) else {}),
         })
     return out
 
