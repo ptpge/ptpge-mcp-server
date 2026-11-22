@@ -77,6 +77,8 @@ ENVELOPE_OF = {
     SETUP: "supportsSetupModel",
     FORMAT: "supportsFormat",
     "variables/finishing/binding": "supportsBinding",
+    "variables/finishing/banner-finishing": "supportsBannerFinishing",   # SD-0109
+    "variables/finishing/structural-finishing": "supportsStructuralFinishing",
     "variables/configuration/shape": "supportsShape",
     "variables/configuration/orientation": "supportsOrientation",
     COLOR: "supportsColorMode",
