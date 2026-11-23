@@ -356,3 +356,19 @@ def test_claimed_organization_confirms_from_its_own_document(monkeypatch):
     assert find.relations_view(None, {"identity": me, "memberOf": [ORG_ID]})["memberOf"][0]["status"] == "unconfirmed"
     del world[f"https://{ORG_HOST}/.well-known/ptpge/organization.json"]
     assert find.relations_view(None, {"identity": me, "memberOf": [ORG_ID]})["memberOf"][0]["status"] == "unknown"
+
+
+def test_empty_domain_of_an_unclaimed_organization_gets_the_right_advice(_patch_client):
+    _patch_client["routes"] = {
+        "https://api.ptpge.org/v1/organizations/index.jsonld": {"narrower": [ORG_ID]},
+        ORG_ID.replace("https://ptpge.org/", "https://api.ptpge.org/") + ".jsonld": {"id": ORG_ID, "domain": ORG_HOST, "label": {"en": "Example Network"},
+                                                                                      "identityClaimed": False},
+    }
+    r = C.check_domain(ORG_HOST, FakeCache({}))
+    assert r["verdict"] == "none"
+    assert "Organizations register, unclaimed" in r["summary"]
+    assert [m["what"] for m in r["missing"]] == ["An organization document at /.well-known/ptpge/organization.json"]
+    assert r["agentSees"]["registerOrganization"]["identity"] == ORG_ID
+    # any other empty domain is unchanged
+    r2 = C.check_domain("example.org", FakeCache({}))
+    assert r2["verdict"] == "none" and {m["what"][:5] for m in r2["missing"]} == {"A UCP", "A ven"} and "registerOrganization" not in r2["agentSees"]

@@ -6,6 +6,10 @@ Model Context Protocol. Endpoint: `mcp.ptpge.org`.
 Versioning: **semver** (software). Dates reflect the project work log.
 See SD-0044 for the versioning & changelog policy.
 
+## 0.44.1 — 2026-11-23
+
+- `ptpge_check_domain`: a domain with nothing published that belongs to an **unclaimed organization** in the register no longer gets a print shop's advice (manifest, declaration). The summary says what it is, `missing` names the one file it needs (`/.well-known/ptpge/organization.json`) with the link to claim, and `agentSees.registerOrganization` carries the identity. The verdict stays `none` — nothing is published.
+
 ## 0.44.0 — 2026-11-23
 
 - **organization/1** — the sixth document. A network, association or group publishes who it is and who its members are at `/.well-known/ptpge/organization.json` on its own domain, and claims its identity in the Organizations register the way a print shop or a maker does. The organization owns its member list; the register points and stores no copy.

@@ -90,7 +90,8 @@ class Report:
     steps: list[Step] = field(default_factory=list)
     sees: dict[str, Any] = field(default_factory=dict)      # what an agent sees
     missing: list[dict[str, str]] = field(default_factory=list)  # what is missing, with where to fix it
-    verdict: str = "none"                                   # none | partial | ready
+    verdict: str = "none"                                   # none | partial | ready | maker | organization
+    note: str = ""                                          # 0.44.1: replaces the verdict's standard summary when set
     checked_at: str = ""
     ms: int = 0
 
@@ -98,7 +99,7 @@ class Report:
         return {
             "domain": self.domain,
             "verdict": self.verdict,
-            "summary": VERDICT_TEXT[self.verdict],
+            "summary": self.note or VERDICT_TEXT[self.verdict],
             "steps": [s.as_dict() for s in self.steps],
             "agentSees": self.sees,
             "missing": self.missing,
@@ -651,8 +652,42 @@ def check_domain(domain: str, cache=None, document: str | None = None) -> dict:
         rep.verdict = "ready"
     else:
         rep.verdict = "partial"
+    # 0.44.1 (23.11.2026): a domain with nothing on it that belongs to an unclaimed organization in the register is
+    # not a print shop that forgot its manifest — say what it is and what it needs: one file, organization.json.
+    if rep.verdict == "none":
+        try:
+            with _client() as client:
+                known = _unclaimed_organization(client, host)
+        except Exception:  # noqa: BLE001
+            known = None
+        if known:
+            name = known.get("name") or known["identity"].rsplit("/", 1)[-1]
+            rep.sees["registerOrganization"] = known
+            rep.missing = [{"what": f"An organization document at {ORG_PATH}",
+                            "why": (f"{name} is in the Organizations register, unclaimed. Publishing this file — who the organization is and "
+                                    "the list of its members — and claiming the identity makes the organization the keeper of its own member list."),
+                            "where": "https://ptpge.org/adopt/?register=organizations"}]
+            s_org.detail = f"Not found. {name} is in the register as {known['identity']}, unclaimed — this is the file that claims it."
+            rep.note = (f"Nothing published yet — {name} is in the Organizations register, unclaimed. A network or association needs one file, "
+                        f"{ORG_PATH}; a shop manifest and a vendor declaration are not expected of it.")
     rep.ms = int((time.time() - t0) * 1000)
     return rep.as_dict()
+
+
+def _unclaimed_organization(client, host: str) -> dict | None:
+    """The unclaimed entry in the Organizations register whose domain is ``host`` (or its apex), if any."""
+    status, index, err = _get_json(client, "https://api.ptpge.org/v1/organizations/index.jsonld")
+    if not isinstance(index, dict):
+        return None
+    for uri in index.get("narrower") or []:
+        status, entry, err = _get_json(client, str(uri).replace(TERM_PREFIX, "https://api.ptpge.org/v1/", 1) + ".jsonld")
+        if not isinstance(entry, dict) or entry.get("identityClaimed"):
+            continue
+        dom = (entry.get("domain") or "").strip().lower()
+        if dom and (dom == host or _own_host(host, dom)):
+            lab = entry.get("label") if isinstance(entry.get("label"), dict) else {}
+            return {"identity": entry.get("id") or uri, "name": lab.get("en") or next(iter(lab.values()), None), "claimed": False}
+    return None
 
 
 # ---------------------------------------------------------------- validate one document (SD-0108 / PTPGE Ready)
