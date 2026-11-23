@@ -33,7 +33,7 @@ button:hover{background:#000;border-color:#000}html.dark button{background:#e6e8
 button:disabled{background:var(--line);color:var(--mute);border-color:var(--line);cursor:wait}
 .hint{font-size:12.5px;color:var(--mute);margin-top:8px}.hint a{color:var(--ink)}
 .verdict{font:italic 600 22px/1.25 'Spectral',Georgia,serif;margin:0 0 6px}
-.verdict.ready,.verdict.maker{color:var(--ok)}.verdict.partial{color:var(--warn)}.verdict.none{color:var(--fail)}
+.verdict.ready,.verdict.maker,.verdict.organization{color:var(--ok)}.verdict.partial{color:var(--warn)}.verdict.none{color:var(--fail)}
 .summary{color:var(--mute);margin:0 0 4px}
 ol.steps{list-style:none;margin:0;padding:0}
 ol.steps > li{display:grid;grid-template-columns:26px 1fr;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
@@ -87,10 +87,10 @@ function li(s){
   return '<li><span class="dot '+esc(s.status)+'"></span><div class="st"><b>'+esc(s.title)+'</b>'+u+'<div class="d">'+esc(s.detail)+'</div>'+e+w+'</div></li>';
 }
 function render(r){
-  var h='<div class="card"><p class="verdict '+esc(r.verdict)+'">'+esc(r.domain)+' — '+({ready:'agent-ready',maker:'maker-ready',partial:'partly there',none:'nothing found'}[r.verdict]||r.verdict)+'</p><p class="summary">'+esc(r.summary)+'</p></div>';
+  var h='<div class="card"><p class="verdict '+esc(r.verdict)+'">'+esc(r.domain)+' — '+({ready:'agent-ready',maker:'maker-ready',organization:'organization-ready',partial:'partly there',none:'nothing found'}[r.verdict]||r.verdict)+'</p><p class="summary">'+esc(r.summary)+'</p></div>';
   h+='<div class="card"><h2>What the agent does</h2><ol class="steps">'+r.steps.map(li).join('')+'</ol></div>';
   var a=r.agentSees||{};
-  if(a.name||a.identity||a.catalogueIdentity){
+  if(a.name||a.identity||a.catalogueIdentity||a.organizationIdentity){
     var prods=(a.products||[]).map(function(p){return '<a href="'+esc(p.uri)+'" target="_blank" rel="noopener">'+esc(p.template)+'</a>'}).join(' · ');
     h+='<div class="card"><h2>What the agent sees</h2><table class="sees">'
       +(a.name?'<tr><th>Name</th><td>'+esc(a.name)+(a.country?' ('+esc(a.country)+')':'')+'</td></tr>':'')
@@ -100,6 +100,8 @@ function render(r){
       +'<tr><th>Capability</th><td>'+esc(a.lineCount||0)+' production line(s) · '+esc(a.pressCount||0)+' press(es) · '+esc(a.substrateCount||0)+' substrate(s)</td></tr>':'')
       +(a.catalogueItems!=null?'<tr><th>Catalogue</th><td>'+esc(a.catalogueName||'')+' — '+esc(a.catalogueItems)+' items · <a href="'+esc(a.catalogueIdentity)+'" target="_blank" rel="noopener">'+esc(a.catalogueIdentity)+'</a></td></tr>':'')
       +[['partners','Production partners'],['memberOf','Member of'],['producesFor','Produces for']].map(function(k){var it=(a.relations||{})[k[0]]||[];return it.length?'<tr><th>'+k[1]+'</th><td>'+it.map(function(x){return '<a href="'+esc(x.identity)+'" target="_blank" rel="noopener">'+esc(x.name||String(x.identity).split('/').pop())+'</a> ('+esc(x.status)+')';}).join(' · ')+'</td></tr>':'';}).join('')
+      +(a.organizationIdentity?'<tr><th>Organization</th><td>'+esc(a.organizationName||'')+' · '+esc(a.organizationType||'')+' · <a href="'+esc(a.organizationIdentity)+'" target="_blank" rel="noopener">'+esc(a.organizationIdentity)+'</a></td></tr>'
+        +'<tr><th>Members</th><td>'+((a.organizationMembers||[]).map(function(x){return '<a href="'+esc(x.identity)+'" target="_blank" rel="noopener">'+esc(x.name||String(x.identity).split('/').pop())+'</a> ('+esc(x.status)+')';}).join(' · ')||'none listed')+'</td></tr>':'')
       +(a.modified?'<tr><th>Modified</th><td>'+esc(a.modified)+'</td></tr>':'')
       +'</table></div>';
   }
@@ -150,7 +152,7 @@ def _e(s) -> str:
 def render_report_html(r: dict) -> str:
     """Server-side rendering of a check report (SD-0105): the same cards the JS draws, as static HTML so a
     crawler or a browsing model gets the text without running scripts. The JS keeps the page live for people."""
-    names = {"ready": "agent-ready", "maker": "maker-ready", "partial": "partly there", "none": "nothing found"}
+    names = {"ready": "agent-ready", "maker": "maker-ready", "organization": "organization-ready", "partial": "partly there", "none": "nothing found"}
     h = f'<div class="card"><p class="verdict {_e(r.get("verdict"))}">{_e(r.get("domain"))} — {_e(names.get(r.get("verdict"), r.get("verdict")))}</p><p class="summary">{_e(r.get("summary", ""))}</p></div>'
     steps = ""
     for st in r.get("steps") or []:
@@ -161,7 +163,7 @@ def render_report_html(r: dict) -> str:
                   + (f'<ul class="msgs err">{er}</ul>' if er else "") + (f'<ul class="msgs wrn">{wr}</ul>' if wr else "") + "</div></li>")
     h += f'<div class="card"><h2>What the agent does</h2><ol class="steps">{steps}</ol></div>'
     a = r.get("agentSees") or {}
-    if a.get("name") or a.get("identity"):
+    if a.get("name") or a.get("identity") or a.get("organizationIdentity"):
         prods = " · ".join(f'<a href="{_e(p.get("uri"))}" rel="noopener">{_e(p.get("template"))}</a>' for p in a.get("products") or [])
         rows = ""
         if a.get("name"):
@@ -176,6 +178,12 @@ def render_report_html(r: dict) -> str:
             if items:
                 cell = " · ".join(f'<a href="{_e(x["identity"])}" rel="noopener">{_e(x.get("name") or x["identity"].rsplit("/", 1)[-1])}</a> ({_e(x["status"])})' for x in items)
                 rows += f'<tr><th>{head}</th><td>{cell}</td></tr>'
+        if a.get("organizationIdentity"):
+            rows += (f'<tr><th>Organization</th><td>{_e(a.get("organizationName") or "")} · {_e(a.get("organizationType") or "")} · '
+                     f'<a href="{_e(a["organizationIdentity"])}" rel="noopener">{_e(a["organizationIdentity"])}</a></td></tr>')
+            mem = a.get("organizationMembers") or []
+            cell = " · ".join(f'<a href="{_e(x["identity"])}" rel="noopener">{_e(x.get("name") or x["identity"].rsplit("/", 1)[-1])}</a> ({_e(x["status"])})' for x in mem) or "none listed"
+            rows += f'<tr><th>Members</th><td>{cell}</td></tr>'
         if a.get("modified"):
             rows += f'<tr><th>Modified</th><td>{_e(a["modified"])}</td></tr>'
         h += f'<div class="card"><h2>What the agent sees</h2><table class="sees">{rows}</table></div>'
@@ -217,6 +225,6 @@ def check_html_for(report: dict | None) -> str:
     """The page with a server-rendered report (when a domain was given). Indexable only for a ready/maker domain."""
     if not report:
         return CHECK_HTML
-    indexable = report.get("verdict") in ("ready", "maker")
+    indexable = report.get("verdict") in ("ready", "maker", "organization")
     return (_BASE_HTML.replace("__SSR_ATTR__", ' data-ssr="1"').replace("__SSR__", render_report_html(report))
             .replace("__ROBOTS__", "index,follow" if indexable else "noindex,nofollow"))

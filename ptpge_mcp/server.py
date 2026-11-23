@@ -640,7 +640,8 @@ TOOL_DESCRIPTORS: list[Tool] = [
             "checkout agent fetches — https://<domain>/.well-known/ucp (the UCP "
             "manifest and its ptpge block), the vendor declaration at "
             "/.well-known/ptpge/declaration.json, the identity in the vendors "
-            "register, and a supplier catalogue if the domain is a maker — and "
+            "register, a supplier catalogue if the domain is a maker, and an organization document "
+            "(/.well-known/ptpge/organization.json, with its member list) if it is a network or association — and "
             "validates each against its published JSON Schema "
             "(ptpge.org/v1/schemas/) and the vocabulary. Returns a verdict "
             "(ready | partial | none), one line per step with errors and "
@@ -717,7 +718,7 @@ TOOL_DESCRIPTORS: list[Tool] = [
         title="Validate a PTPGE document",
         annotations=ToolAnnotations(title="Validate a PTPGE document", readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True),
         description=(
-            "Validate ONE document you hand over — a vendor declaration, supplier catalogue, "
+            "Validate ONE document you hand over — a vendor declaration, supplier catalogue, organization document, "
             "request, quote or UCP manifest (its `schema` field says which) — against the "
             "published JSON Schema, the vocabulary (every term URI must exist; deprecated warns) "
             "and, for request/1 and quote/1, the identity: the spec and request fingerprints are "

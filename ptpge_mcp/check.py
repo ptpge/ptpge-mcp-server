@@ -40,6 +40,7 @@ SCHEMAS = {
     "ucp-manifest/1":       ("ucp-manifest", 1),
     "vendor-declaration/1": ("vendor-declaration", 1),
     "supplier-catalogue/1": ("supplier-catalogue", 1),
+    "organization/1":       ("organization", 1),
     "request/1":            ("request", 1),
     "quote/1":              ("quote", 1),
 }
@@ -53,6 +54,7 @@ def _own_host(host: str, domain: str) -> bool:
     return bool(d) and (host == d or host.endswith("." + d))
 DECL_PATH = "/.well-known/ptpge/declaration.json"
 CAT_PATH = "/.well-known/ptpge/catalogue.json"
+ORG_PATH = "/.well-known/ptpge/organization.json"   # 0.44.0 (23.11.2026): a network or association
 UA = "ptpge.org check (SD-0101; https://ptpge.org/check/)"
 TIMEOUT = 8.0
 MAX_BYTES = 2 * 1024 * 1024
@@ -110,6 +112,7 @@ VERDICT_TEXT = {
     "none": "Nothing found — an agent looking for PTPGE on this domain finds no manifest and no declaration.",
     "partial": "Partly there — an agent finds PTPGE on this domain, but something is missing or invalid.",
     "ready": "Agent-ready — manifest, declaration and identity all resolve and validate.",
+    "organization": "Organization-ready — the organization document and its identity resolve and validate; a shop manifest and declaration are not expected of a network or association.",
     "maker": "Maker-ready — the supplier catalogue and its identity resolve and validate; a shop manifest and declaration are not expected of a mill or equipment maker.",
 }
 
@@ -141,7 +144,10 @@ def _registry(client: httpx.Client):
     from referencing import Registry, Resource  # type: ignore
     reg = Registry()
     for key in SCHEMAS:
-        sch = _schema(client, key)
+        try:
+            sch = _schema(client, key)
+        except Exception:  # noqa: BLE001 — 0.44.0: a schema that is not published yet must not break the others;
+            continue       # the one being validated against is loaded (and fails loudly) in shape_errors itself
         reg = reg.with_resource(sch["$id"], Resource.from_contents(sch))
     return reg
 
@@ -547,14 +553,54 @@ def check_domain(domain: str, cache=None, document: str | None = None) -> dict:
                 s4.detail = f"Does not validate against supplier-catalogue/1: {len(errs)} error(s)."
             s4.status = "fail" if s4.errors else ("warn" if s4.warnings else "ok")
 
+        # 5 — organization document (optional; networks and associations) — 0.44.0
+        org_url = hosted if hosted_schema == "https://ptpge.org/v1/schemas/organization/1" else f"https://{host}{ORG_PATH}"
+        s5 = Step("organization", "Organization document (networks and associations only)", url=org_url)
+        organization_identity: str | None = None
+        if hosted and org_url == hosted:
+            org, status, err = hosted_doc, 200, None
+            s5.warnings.append("hosted elsewhere than the known path — the entry is marked «hosted»")
+        else:
+            status, org, err = _get_json(client, org_url)
+        if org is None:
+            s5.status = "skip"
+            s5.detail = "None — expected only for networks, associations and groups."
+        elif not isinstance(org, dict):
+            s5.status = "fail"
+            s5.detail = "Found, but not a JSON object."
+        else:
+            try:
+                errs = shape_errors(client, "organization/1", org)
+            except Exception as exc:
+                errs = [f"schema unavailable: {exc}"]
+            s5.errors = errs
+            if not errs:
+                organization_identity = org.get("identity")
+                if org.get("domain") != host and org_url != hosted:
+                    s5.errors.append(f"domain says {org.get('domain')!r}, but the document is served from {host}")
+                members = _members_view(client, org)
+                n_ok = sum(1 for m in members if m["status"] == "confirmed")
+                s5.detail = (f"Valid organization/1 · {len(members)} member(s) listed, {n_ok} confirmed by the member's own declaration."
+                             if not s5.errors else f"organization/1: {len(s5.errors)} error(s).")
+                rep.sees["organizationIdentity"] = organization_identity
+                rep.sees["organizationName"] = org.get("name")
+                rep.sees["organizationType"] = org.get("organizationType")
+                rep.sees["organizationLogo"] = bool(org.get("logo"))
+                rep.sees["organizationMembers"] = members
+            else:
+                s5.detail = f"Does not validate against organization/1: {len(errs)} error(s)."
+            s5.status = "fail" if s5.errors else ("warn" if s5.warnings else "ok")
+
         # 3 — identity in the register(s) ----------------------------------
         vendor_ident = declared_identity or identity_from_manifest
-        s3 = Step("identity", "Identity in the register", url=vendor_ident or catalogue_identity)
+        s3 = Step("identity", "Identity in the register", url=vendor_ident or catalogue_identity or organization_identity)
         checks = []
         if vendor_ident:
             checks.append(("vendors", vendor_ident))
         if catalogue_identity:
             checks.append(("suppliers", catalogue_identity))
+        if organization_identity:
+            checks.append(("organizations", organization_identity))
         if not checks:
             s3.status = "skip"
             s3.detail = "No identity to check — none declared."
@@ -583,16 +629,23 @@ def check_domain(domain: str, cache=None, document: str | None = None) -> dict:
                 rep.sees.setdefault("registerName", entry.get("name") or entry.get("prefLabel"))
             s3.status = "fail" if s3.errors else "ok"
             s3.detail = ("; ".join(details) + ".") if details and not s3.errors else f"{len(s3.errors)} problem(s)."
-        rep.steps.extend([s3, s4])
+        rep.steps.extend([s3, s4, s5])
 
     # verdict ----------------------------------------------------------------
     by = {st.id: st for st in rep.steps}
     s_ucp, s_decl, s_id, s_cat = by["ucp"], by["declaration"], by["identity"], by["catalogue"]
-    if s_cat.status in ("ok", "warn") and s_decl.status == "fail" and s_ucp.status == "fail" and s_id.status == "ok":
+    s_org = by["organization"]
+    if s_org.status in ("ok", "warn") and s_decl.status == "fail" and s_ucp.status == "fail" and s_id.status == "ok" and s_cat.status in ("skip", "ok", "warn"):
+        # a network or association: the organization document + identity is the whole story
+        rep.missing = [m for m in rep.missing if not (m["what"].startswith("A UCP manifest") or m["what"].startswith("A vendor declaration"))]
+        rep.verdict = "organization" if not rep.missing else "partial"
+    elif s_org.status == "fail":
+        rep.verdict = "partial"
+    elif s_cat.status in ("ok", "warn") and s_decl.status == "fail" and s_ucp.status == "fail" and s_id.status == "ok":
         # a maker: catalogue + identity is the whole story (SD-0101)
         rep.missing = [m for m in rep.missing if not (m["what"].startswith("A UCP manifest") or m["what"].startswith("A vendor declaration"))]
         rep.verdict = "maker" if not rep.missing else "partial"
-    elif s_decl.status == "fail" and s_ucp.status == "fail" and s_id.status in ("skip", "fail") and s_cat.status in ("skip", "fail"):
+    elif s_decl.status == "fail" and s_ucp.status == "fail" and s_id.status in ("skip", "fail") and s_cat.status in ("skip", "fail") and s_org.status == "skip":
         rep.verdict = "none"
     elif all(st.status in ("ok", "warn") for st in (s_ucp, s_decl, s_id)) and s_cat.status != "fail" and not rep.missing:
         rep.verdict = "ready"
@@ -613,6 +666,17 @@ def _production_view(decl: dict) -> dict | None:
                                "countries": r["countries"]} for r in _derive(decl)]}
     except Exception:
         return None
+
+
+def _members_view(client, org: dict) -> list[dict]:
+    """0.44.0: the organization's member list, each member resolved against its own vendor declaration — confirmed
+    when the declaration states memberOf this organization, unconfirmed when it was read and does not, unknown
+    when it could not be read. Read live; nothing stored."""
+    try:
+        from .find import members_view
+        return members_view(client, org)
+    except Exception:  # noqa: BLE001
+        return [{"identity": m, "name": None, "status": "unknown"} for m in (org.get("members") or [])]
 
 
 def _check_relations(decl: dict, errors: list) -> None:
@@ -646,7 +710,7 @@ def _check_sites(decl: dict, errors: list) -> None:
 
 def validate_document(doc: Any, cache=None) -> dict:
     """Validate ONE PTPGE document handed to us (not fetched): a vendor declaration, supplier
-    catalogue, request, quote or UCP manifest. Three layers, like tools/validate_declaration.py:
+    catalogue, organization, request, quote or UCP manifest. Three layers, like tools/validate_declaration.py:
     shape (published JSON Schema) · vocabulary (every term URI exists; deprecated warns) ·
     identity (request/quote: the fingerprints are recomputed from the configuration and must
     match — spec, request, and offer = request + the quote's vendor). Nothing is fetched from
@@ -695,6 +759,11 @@ def validate_document(doc: Any, cache=None) -> dict:
         _check_sites(doc, out["errors"])
     if key == "vendor-declaration/1":
         _check_relations(doc, out["errors"])
+    if key == "organization/1" and not out["errors"]:
+        with _client() as client:
+            out["members"] = _members_view(client, doc)
+        out["membersRule"] = ("«confirmed» = the member's own vendor declaration states memberOf this organization; «unconfirmed» = it was "
+                              "read and does not; «unknown» = it could not be read.")
     if key == "vendor-declaration/1" and not out["errors"]:
         with _client() as client:
             rv = _relations_view(client, doc)

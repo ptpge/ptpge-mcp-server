@@ -10,11 +10,13 @@ Each is a statement by the declaring vendor and nothing more. It counts as CONFI
 party points back (the mutual-pointer rule):
 
     A.partner = B          confirmed when B's declaration lists A in producesFor
-    A.memberOf has O       confirmed when O's register entry lists A in members
+    A.memberOf has O       confirmed when O lists A in members — in its own organization/1 document when it has
+                           published one, else in its register entry (an unclaimed organization)
     A.producesFor has B    confirmed when B's declaration names A as partner somewhere
 
 Nobody approves anything by hand. `derive(doc)` lists the statements; `derive(doc, lookup)` also resolves them.
-`lookup(uri)` returns the other party's document — a vendor's declaration, or an organization's register entry —
+`lookup(uri)` returns the other party's document — a vendor's declaration, or an organization's own document
+(its register entry while it has published none) —
 or None when it cannot be read. Status is then one of:
 
     "stated"     no lookup was given, so nothing was checked

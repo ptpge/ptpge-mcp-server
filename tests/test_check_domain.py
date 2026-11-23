@@ -89,7 +89,7 @@ def test_ready_domain(_patch_client):
     }
     r = C.check_domain(host, _vocab_from_fixture(decl, man))
     assert r["verdict"] == "ready", r
-    assert [s["status"] for s in r["steps"]] == ["ok", "ok", "ok", "skip"]
+    assert [s["status"] for s in r["steps"]] == ["ok", "ok", "ok", "skip", "skip"]   # 0.44.0: + the organization step (skipped for a shop)
     assert r["agentSees"]["name"] == decl["name"]
     assert r["agentSees"]["productCount"] == len(decl["offerings"])
     assert r["missing"] == []
@@ -272,3 +272,87 @@ def test_check_page_renders_report_server_side(_patch_client):
     assert "What the declaration says" in h and "The file is the source" in h and 'data-ssr="1"' in h
     assert 'content="index,follow"' in h
     assert "Folded Brochure A6" in h
+
+
+# ---------------------------------------------------------------- 0.44.0: organization/1
+
+ORG_ID = "https://ptpge.org/v1/organizations/example-network"
+ORG_HOST = "network.example"
+
+
+def _org(members=()):
+    return {"schema": "https://ptpge.org/v1/schemas/organization/1", "schemaVersion": 1, "identity": ORG_ID, "name": "Example Network",
+            "domain": ORG_HOST, "organizationType": "network", "members": list(members), "modified": "2026-11-23T08:00:00Z"}
+
+
+def _org_routes(org, extra=None):
+    r = {f"https://{ORG_HOST}/.well-known/ptpge/organization.json": org,
+         ORG_ID.replace("https://ptpge.org/", "https://api.ptpge.org/") + ".jsonld": {"id": ORG_ID, "domain": ORG_HOST, "label": {"en": "Example Network"}}}
+    r.update(extra or {})
+    return r
+
+
+def test_organization_only_domain_is_organization_ready(_patch_client):
+    _patch_client["routes"] = _org_routes(_org())
+    r = C.check_domain(ORG_HOST, FakeCache({}))
+    assert r["verdict"] == "organization", r
+    by = {s["id"]: s for s in r["steps"]}
+    assert by["organization"]["status"] == "ok" and by["identity"]["status"] == "ok" and by["catalogue"]["status"] == "skip"
+    assert r["agentSees"]["organizationIdentity"] == ORG_ID and r["agentSees"]["organizationMembers"] == []
+    assert r["missing"] == []
+
+
+def test_organization_members_are_resolved_against_their_declarations(_patch_client, monkeypatch):
+    from ptpge_mcp import find
+    a, b, c = (f"https://ptpge.org/v1/vendors/shop-{x}" for x in "abc")
+    world = {
+        "https://api.ptpge.org/v1/vendors/shop-a.jsonld": {"id": a, "label": {"en": "Shop A"}, "identityClaimed": True, "domain": "a.example"},
+        "https://a.example/.well-known/ptpge/declaration.json": {"identity": a, "memberOf": [ORG_ID]},
+        "https://api.ptpge.org/v1/vendors/shop-b.jsonld": {"id": b, "label": {"en": "Shop B"}, "identityClaimed": True, "domain": "b.example"},
+        "https://b.example/.well-known/ptpge/declaration.json": {"identity": b},
+    }
+    monkeypatch.setattr(find, "_get", lambda client, url: world.get(url))
+    _patch_client["routes"] = _org_routes(_org([a, b, c]))
+    r = C.check_domain(ORG_HOST, FakeCache({}))
+    got = {m["identity"].rsplit("-", 1)[-1]: m["status"] for m in r["agentSees"]["organizationMembers"]}
+    assert got == {"a": "confirmed", "b": "unconfirmed", "c": "unknown"}
+    assert "3 member(s) listed, 1 confirmed" in {s["id"]: s for s in r["steps"]}["organization"]["detail"]
+
+
+def test_invalid_organization_document_is_partial(_patch_client):
+    bad = _org(); bad["members"] = ["Shop A"]
+    _patch_client["routes"] = _org_routes(bad)
+    r = C.check_domain(ORG_HOST, FakeCache({}))
+    assert r["verdict"] == "partial"
+    assert {s["id"]: s for s in r["steps"]}["organization"]["status"] == "fail"
+
+
+def test_organization_not_in_register_is_partial(_patch_client):
+    _patch_client["routes"] = {f"https://{ORG_HOST}/.well-known/ptpge/organization.json": _org()}
+    r = C.check_domain(ORG_HOST, FakeCache({}))
+    assert r["verdict"] == "partial" and any("register entry" in m["what"] for m in r["missing"])
+
+
+def test_validate_document_accepts_organization(_patch_client, monkeypatch):
+    from ptpge_mcp import find
+    monkeypatch.setattr(find, "_get", lambda client, url: None)
+    out = C.validate_document(_org(["https://ptpge.org/v1/vendors/shop-a"]), FakeCache({}))
+    assert out["valid"] and out["schema"] == "organization/1"
+    assert out["members"] == [{"identity": "https://ptpge.org/v1/vendors/shop-a", "name": None, "status": "unknown"}]
+
+
+def test_claimed_organization_confirms_from_its_own_document(monkeypatch):
+    from ptpge_mcp import find
+    me = "https://ptpge.org/v1/vendors/shop-a"
+    world = {
+        "https://api.ptpge.org/v1/organizations/example-network.jsonld": {"id": ORG_ID, "label": {"en": "Example Network"}, "identityClaimed": True,
+                                                                         "domain": ORG_HOST, "members": []},
+        f"https://{ORG_HOST}/.well-known/ptpge/organization.json": _org([me]),
+    }
+    monkeypatch.setattr(find, "_get", lambda client, url: world.get(url))
+    rv = find.relations_view(None, {"identity": me, "memberOf": [ORG_ID]})
+    assert rv["memberOf"][0]["status"] == "confirmed"          # from the document, though the register entry lists nobody
+    world[f"https://{ORG_HOST}/.well-known/ptpge/organization.json"] = _org([])
+    assert find.relations_view(None, {"identity": me, "memberOf": [ORG_ID]})["memberOf"][0]["status"] == "unconfirmed"
+    del world[f"https://{ORG_HOST}/.well-known/ptpge/organization.json"]
+    assert find.relations_view(None, {"identity": me, "memberOf": [ORG_ID]})["memberOf"][0]["status"] == "unknown"

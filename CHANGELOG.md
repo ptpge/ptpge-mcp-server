@@ -6,6 +6,15 @@ Model Context Protocol. Endpoint: `mcp.ptpge.org`.
 Versioning: **semver** (software). Dates reflect the project work log.
 See SD-0044 for the versioning & changelog policy.
 
+## 0.44.0 — 2026-11-23
+
+- **organization/1** — the sixth document. A network, association or group publishes who it is and who its members are at `/.well-known/ptpge/organization.json` on its own domain, and claims its identity in the Organizations register the way a print shop or a maker does. The organization owns its member list; the register points and stores no copy.
+- `ptpge_check_domain`: a fifth step, «Organization document» (skipped for shops and makers), a new verdict **organization** («organization-ready») and `agentSees.organizationIdentity / organizationName / organizationType / organizationMembers` — each member resolved against its own vendor declaration: confirmed when the declaration states `memberOf` this organization, unconfirmed when it was read and does not, unknown when it could not be read. The organization's identity is checked in the register like the others.
+- `ptpge_validate_document`: accepts `organization/1`; the result carries `members` with the same statuses.
+- Relations (0.43.0): a vendor's `memberOf` is now resolved against the organization's **own document** when the identity is claimed, and against the register entry only while it is unclaimed.
+- A schema that is not yet published no longer breaks validation against the others: the registry skips what it cannot load. Deploy order between ptpge.org and this server no longer matters.
+- ptpge.org/check renders the organization and its members.
+
 ## 0.43.0 — 2026-11-22
 
 - **Partners and networks** (vendor-declaration/1, 22.11.2026). A declaration may name the partner behind a partner-operated site, press or finishing machine (`partner`), the organizations the vendor belongs to (`memberOf`, identities under the new `/v1/organizations/` register) and the vendors it produces for (`producesFor`). The server reads them and resolves each against the other party's own document — the mutual-pointer rule: **confirmed** when the other party points back, **unconfirmed** when it was read and does not, **unknown** when it could not be read. Nothing is stored and nobody approves a relation.

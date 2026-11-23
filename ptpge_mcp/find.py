@@ -103,7 +103,12 @@ def relations_view(client: httpx.Client, decl: dict, lang: str = "en") -> dict |
         if not isinstance(e, dict):
             return None
         if uri.startswith(rel.ORG):
-            return e                                   # an organization's half is its register entry
+            # 0.44.0: a claimed organization keeps its member list in its own organization/1 document; an
+            # unclaimed one has only its register entry (members listed by the register).
+            if e.get("identityClaimed"):
+                d = _get(client, _org_doc_url(e) or "")
+                return d if (isinstance(d, dict) and d.get("identity") == uri) else None
+            return e
         url = _doc_url(e, "vendors")                   # a vendor's half is its own declaration
         return _get(client, url) if (url and e.get("identityClaimed")) else None
 
@@ -123,8 +128,33 @@ def relations_view(client: httpx.Client, decl: dict, lang: str = "en") -> dict |
             out[r["relation"]].append(item)
     out = {k: v for k, v in out.items() if v}
     out["rule"] = ("Each relation is a statement by this vendor. «confirmed» = the other party points back (a partner lists "
-                   "this vendor in producesFor; an organization lists it among its members). «unconfirmed» = the other "
+                   "this vendor in producesFor; an organization lists it among its members, in its own document when it has "
+                   "published one). «unconfirmed» = the other "
                    "party was read and does not. «unknown» = the other party's document could not be read.")
+    return out
+
+
+def _org_doc_url(entry: dict) -> str | None:
+    doc = entry.get("document") or {}
+    if doc.get("url"):
+        return str(doc["url"])
+    d = (entry.get("domain") or "").strip().lower()
+    return f"https://{d}/.well-known/ptpge/organization.json" if d else None
+
+
+def members_view(client: httpx.Client, org: dict, lang: str = "en") -> list[dict]:
+    """0.44.0: an organization's members, each checked against the member's own declaration (memberOf)."""
+    me = org.get("identity") or org.get("id")
+    out = []
+    for m in org.get("members") or []:
+        e = _get(client, str(m).replace(V1, API) + ".jsonld")
+        status = "unknown"
+        if isinstance(e, dict) and e.get("identityClaimed"):
+            url = _doc_url(e, "vendors")
+            decl = _get(client, url) if url else None
+            if isinstance(decl, dict):
+                status = "confirmed" if me in (decl.get("memberOf") or []) else "unconfirmed"
+        out.append({"identity": m, "name": _name(e, lang), "status": status})
     return out
 
 
