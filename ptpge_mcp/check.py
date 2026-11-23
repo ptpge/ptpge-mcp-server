@@ -674,19 +674,37 @@ def check_domain(domain: str, cache=None, document: str | None = None) -> dict:
     return rep.as_dict()
 
 
+_org_index_cache: dict[str, Any] = {}     # 0.44.2: {"at": time, "rows": [...]} — the unclaimed organizations, read once per ten minutes
+_ORG_INDEX_TTL = 600.0
+
+
+def _unclaimed_organizations(client) -> list[dict]:
+    now = time.time()
+    hit = _org_index_cache.get("rows")
+    if hit is not None and now - _org_index_cache.get("at", 0) < _ORG_INDEX_TTL:
+        return hit
+    rows: list[dict] = []
+    status, index, err = _get_json(client, "https://api.ptpge.org/v1/organizations/index.jsonld")
+    if isinstance(index, dict):
+        for uri in index.get("narrower") or []:
+            status, entry, err = _get_json(client, str(uri).replace(TERM_PREFIX, "https://api.ptpge.org/v1/", 1) + ".jsonld")
+            if not isinstance(entry, dict) or entry.get("identityClaimed"):
+                continue
+            dom = (entry.get("domain") or "").strip().lower()
+            if not dom:
+                continue
+            lab = entry.get("label") if isinstance(entry.get("label"), dict) else {}
+            rows.append({"identity": entry.get("id") or uri, "name": lab.get("en") or next(iter(lab.values()), None), "domain": dom})
+        _org_index_cache["rows"] = rows
+        _org_index_cache["at"] = now
+    return rows
+
+
 def _unclaimed_organization(client, host: str) -> dict | None:
     """The unclaimed entry in the Organizations register whose domain is ``host`` (or its apex), if any."""
-    status, index, err = _get_json(client, "https://api.ptpge.org/v1/organizations/index.jsonld")
-    if not isinstance(index, dict):
-        return None
-    for uri in index.get("narrower") or []:
-        status, entry, err = _get_json(client, str(uri).replace(TERM_PREFIX, "https://api.ptpge.org/v1/", 1) + ".jsonld")
-        if not isinstance(entry, dict) or entry.get("identityClaimed"):
-            continue
-        dom = (entry.get("domain") or "").strip().lower()
-        if dom and (dom == host or _own_host(host, dom)):
-            lab = entry.get("label") if isinstance(entry.get("label"), dict) else {}
-            return {"identity": entry.get("id") or uri, "name": lab.get("en") or next(iter(lab.values()), None), "claimed": False}
+    for r in _unclaimed_organizations(client):
+        if r["domain"] == host or _own_host(host, r["domain"]):
+            return {"identity": r["identity"], "name": r["name"], "claimed": False}
     return None
 
 

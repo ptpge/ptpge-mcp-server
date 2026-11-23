@@ -6,6 +6,10 @@ Model Context Protocol. Endpoint: `mcp.ptpge.org`.
 Versioning: **semver** (software). Dates reflect the project work log.
 See SD-0044 for the versioning & changelog policy.
 
+## 0.44.2 — 2026-11-23
+
+- The list of unclaimed organizations behind 0.44.1 is read once per ten minutes instead of on every empty-domain check — the register grew from one organization to 28 the same day. Organization kind `standards-body` (schema, 2026-11-23) needs no change here: the schema is read from ptpge.org.
+
 ## 0.44.1 — 2026-11-23
 
 - `ptpge_check_domain`: a domain with nothing published that belongs to an **unclaimed organization** in the register no longer gets a print shop's advice (manifest, declaration). The summary says what it is, `missing` names the one file it needs (`/.well-known/ptpge/organization.json`) with the link to claim, and `agentSees.registerOrganization` carries the identity. The verdict stays `none` — nothing is published.

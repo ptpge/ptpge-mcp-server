@@ -70,6 +70,7 @@ def _patch_client(monkeypatch):
     state = {"routes": {}}
     monkeypatch.setattr(C, "_client", lambda: httpx.Client(transport=_transport(state["routes"]), follow_redirects=True))
     C._schema_cache.clear()
+    C._org_index_cache.clear()
     yield state
 
 
