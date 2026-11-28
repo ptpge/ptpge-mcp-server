@@ -6,6 +6,12 @@ Model Context Protocol. Endpoint: `mcp.ptpge.org`.
 Versioning: **semver** (software). Dates reflect the project work log.
 See SD-0044 for the versioning & changelog policy.
 
+## 0.44.3 — 2026-11-28
+
+- Playground, «Same product · any language · one fingerprint»: **Business cards and Booklet show the canonical form and the fingerprint again.** Orientation became a required axis (SD-0083), and the two presets did not state it, so the specification refused to issue an identity and the page stopped after step 02 without saying why. Every preset now states the orientation, in all twelve languages (business cards landscape, brochure and booklet portrait).
+- The brochure preset showed each phrase one row too low («8 pages» beside orientation, «undefined» beside quantity): ten rows, nine phrases. The orientation word is now in the phrase and in the list. The brochure fingerprint is unchanged.
+- When the specification refuses a preset, step 03 now says so and shows the question it asks, instead of leaving the page empty.
+
 ## 0.44.2 — 2026-11-23
 
 - The list of unclaimed organizations behind 0.44.1 is read once per ten minutes instead of on every empty-domain check — the register grew from one organization to 28 the same day. Organization kind `standards-body` (schema, 2026-11-23) needs no change here: the schema is read from ptpge.org.
