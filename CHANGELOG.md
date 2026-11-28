@@ -6,6 +6,10 @@ Model Context Protocol. Endpoint: `mcp.ptpge.org`.
 Versioning: **semver** (software). Dates reflect the project work log.
 See SD-0044 for the versioning & changelog policy.
 
+## 0.44.4 — 2026-11-28
+
+- Playground, the same demo: step 05 (mark, QR, short identity) and the run history were missing for every product. The page still read the `offer` profile, which the fingerprint tool has not returned since 0.39.1 (spec and request; an offer needs a vendor). It now shows the request identity, which carries the quantity and is not on /f (SD-0108).
+
 ## 0.44.3 — 2026-11-28
 
 - Playground, «Same product · any language · one fingerprint»: **Business cards and Booklet show the canonical form and the fingerprint again.** Orientation became a required axis (SD-0083), and the two presets did not state it, so the specification refused to issue an identity and the page stopped after step 02 without saying why. Every preset now states the orientation, in all twelve languages (business cards landscape, brochure and booklet portrait).

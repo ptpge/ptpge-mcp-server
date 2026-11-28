@@ -1594,7 +1594,7 @@ async function convRun(idx) {
       '<div class="hint">' + (qs ? 'The specification asks: ' + qs : escH(fpErr || (fp && fp.error) || "no answer from the server")) + '</div></div>';
     return;
   }
-  const spec = fp.profiles.spec, offer = fp.profiles.offer;
+  const spec = fp.profiles.spec, req = fp.profiles.request || fp.profiles.offer || null;
   document.getElementById("cv3").innerHTML =
     '<div class="stage"><span class="slbl"><span class="num">03</span>' + t("s03") +
     '<span class="tag">ptpge-cfs/1</span>' +
@@ -1641,8 +1641,8 @@ async function convRun(idx) {
     (spec.qrSvg ? '<div class="vis mktile" style="width:88px">' + spec.qrSvg + '</div>' : '') +
     '<div><div class="mono" style="font-size:17px;font-weight:700">' + spec.short + '</div>' +
     '<a href="' + spec.resolverUrl + '" target="_blank" rel="noopener">' + t("resolver") + '</a>' +
-    '<div class="hint">offer (+ quantity): <span class="mono">' + offer.short +
-    '</span> · <a href="' + offer.resolverUrl + '" target="_blank" rel="noopener">/f/…</a></div>' +
+    (req ? '<div class="hint">request (+ quantity): <span class="mono">' + req.short +
+    '</span> — stays between buyer and shop, not on /f (SD-0108)</div>' : '') +
     '<div style="margin-top:8px"><button class="secondary" onclick="convVerify(' + idx + ', &quot;' + spec.short + '&quot;)" id="cv-verify">' + t("verify") + '</button> <span id="cv-verify-out" style="font-size:12px;color:#5b7a69"></span></div>' +
     '</div></div></div>';
   // history — convergence proof
