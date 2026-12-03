@@ -6,6 +6,12 @@ Model Context Protocol. Endpoint: `mcp.ptpge.org`.
 Versioning: **semver** (software). Dates reflect the project work log.
 See SD-0044 for the versioning & changelog policy.
 
+## 0.45.0 — 2026-12-03
+
+- `ptpge_validate_document` and `POST /validate-document` know two proposed documents: **order/1** (shape, vocabulary, and the
+  identity — spec, request and offer recomputed like a quote's; `inReplyTo.fingerprint`, when present, must equal the spec) and
+  **order-status/1** (shape; it carries no configuration).
+
 ## 0.44.4 — 2026-11-28
 
 - Playground, the same demo: step 05 (mark, QR, short identity) and the run history were missing for every product. The page still read the `offer` profile, which the fingerprint tool has not returned since 0.39.1 (spec and request; an offer needs a vendor). It now shows the request identity, which carries the quantity and is not on /f (SD-0108).

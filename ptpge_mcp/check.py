@@ -43,6 +43,8 @@ SCHEMAS = {
     "organization/1":       ("organization", 1),
     "request/1":            ("request", 1),
     "quote/1":              ("quote", 1),
+    "order/1":              ("order", 1),          # 0.45.0 (3.12.2026, proposed)
+    "order-status/1":       ("order-status", 1),
 }
 UCP_PATH = "/.well-known/ucp"
 
@@ -763,7 +765,7 @@ def _check_sites(decl: dict, errors: list) -> None:
 
 def validate_document(doc: Any, cache=None) -> dict:
     """Validate ONE PTPGE document handed to us (not fetched): a vendor declaration, supplier
-    catalogue, organization, request, quote or UCP manifest. Three layers, like tools/validate_declaration.py:
+    catalogue, organization, request, quote, order, order status or UCP manifest. Three layers, like tools/validate_declaration.py:
     shape (published JSON Schema) · vocabulary (every term URI exists; deprecated warns) ·
     identity (request/quote: the fingerprints are recomputed from the configuration and must
     match — spec, request, and offer = request + the quote's vendor). Nothing is fetched from
@@ -829,7 +831,7 @@ def validate_document(doc: Any, cache=None) -> dict:
         except Exception as exc:  # never fail validation over the derived view
             out["warnings"].append(f"production: not derived ({exc})")
     # identity: request/quote fingerprints (ptpge-cfs/1, SD-0108)
-    if key in ("request/1", "quote/1"):
+    if key in ("request/1", "quote/1", "order/1"):
         from .fingerprint import fingerprint as _fp
         cfg = doc.get("configuration"); fpd = doc.get("fingerprint") or {}
         if isinstance(cfg, dict) and isinstance(fpd, dict):
@@ -840,14 +842,14 @@ def validate_document(doc: Any, cache=None) -> dict:
                     out["errors"].append(f"fingerprint.spec: stated {str(fpd['spec'])[:16]}… but the configuration serializes to {spec[:16]}…")
                 if fpd.get("request") and fpd["request"] != req:
                     out["errors"].append(f"fingerprint.request: stated {str(fpd['request'])[:16]}… but the configuration's order bindings give {req[:16]}…")
-                if key == "quote/1":
+                if key in ("quote/1", "order/1"):
                     irt = (doc.get("inReplyTo") or {}).get("fingerprint")
                     if irt and irt != spec:
                         out["errors"].append("inReplyTo.fingerprint must equal fingerprint.spec (the request's spec)")
                     if fpd.get("offer"):
                         vendor = doc.get("vendor")
                         if not vendor:
-                            out["errors"].append("fingerprint.offer needs the quote's vendor")
+                            out["errors"].append("fingerprint.offer needs the document's vendor")
                         else:
                             cfgv = {"product": cfg.get("product"), "bindings": list(cfg.get("bindings") or []) +
                                     [{"variable": TERM_PREFIX + "variables/order/vendor", "value": vendor}]}
