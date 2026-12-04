@@ -13,7 +13,7 @@ Input: a vendor-declaration/1 document (dict). Output: one record per offering �
 Rule (SD-0114): `operated` is stated on the equipment (presses, finishing machines) with the line as default and
 `own` as the default of defaults. The offering uses the line's press(es) plus the completions and embellishments the
 offering supports that the line performs. Nothing is stored on the product — this is computed, so the equipment and
-the product can never disagree. Byte-identical copy lives in mcp-server/ptpge_mcp/production.py (SD-0083 pattern).
+the product can never disagree. 4.12.2026: a completion in the line's `finishingOutsourced` is a partner step. Byte-identical copy: tools/production_status.py ↔ mcp-server/ptpge_mcp/production.py.
 """
 from __future__ import annotations
 
@@ -70,6 +70,7 @@ def derive(doc: dict) -> list[dict]:
                 if isinstance(v, str) and (v.startswith(COMPLETION) or v.startswith(FEATURE)) and v not in wanted:
                     wanted.append(v)
         line_fin = set(line.get("finishing") or [])
+        line_out = set(line.get("finishingOutsourced") or [])      # 4.12.2026 (SD-0119): sent to a partner, no machine named
         line_emb = set(line.get("embellishment") or [])
         machines = line.get("finishingMachines") or []
         for uri in wanted:
@@ -80,6 +81,8 @@ def derive(doc: dict) -> list[dict]:
                     steps.append(_named({"step": uri, "operated": "own" if "own" in ops else "partner", "site": site_id}, served, line_op, sites.get(site_id)))
                 else:
                     steps.append(_named({"step": uri, "operated": line_op, "site": site_id}, [], line_op, sites.get(site_id)))
+            elif uri in line_out:
+                steps.append(_named({"step": uri, "operated": "partner", "site": site_id}, [], line_op, sites.get(site_id)))
             elif uri in line_emb:
                 served = [m for m in machines if uri in (m.get("serves") or [])]
                 if served:

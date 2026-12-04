@@ -6,6 +6,14 @@ Model Context Protocol. Endpoint: `mcp.ptpge.org`.
 Versioning: **semver** (software). Dates reflect the project work log.
 See SD-0044 for the versioning & changelog policy.
 
+## 0.48.0 — 2026-12-04
+
+- **vendor-declaration/1 has `lines[].finishingOutsourced`** (optional, additive): completions the shop sends to a partner when
+  no machine is named. The production status derived per offering counts them as partner steps.
+- **Who makes a requested template.** The coverage rule now answers `production` for each covered template: in-house,
+  partly-outsourced or outsourced. `ptpge_find_vendors` adds `requestsProduction` for the templates not made wholly in-house;
+  `validate-document` and `/check` carry it in `checked.acceptsRequestsFor.production`.
+
 ## 0.47.0 — 2026-12-04
 
 - **What a shop accepts must follow from what it has (SD-0119).** `ptpge_validate_document`, `POST /validate-document` and

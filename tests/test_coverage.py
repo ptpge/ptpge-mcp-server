@@ -13,7 +13,7 @@ PACK = json.loads((ROOT / "tests/fixtures/coverage-vectors.json").read_text("utf
 def test_every_vector_is_answered_as_the_reference_answers_it():
     for v in PACK["vectors"]:
         res = covered(v["declaration"], v["templates"])
-        assert res == {"follows": v["expect"]["follows"], "not": v["expect"]["not"]}, v["id"]
+        assert res == v["expect"] if "beyond" not in v["expect"] else {k: x for k, x in v["expect"].items() if k != "beyond"}, v["id"]
         if "beyond" in v["expect"]:
             assert beyond(v["declaration"], v["templates"]) == v["expect"]["beyond"], v["id"]
 

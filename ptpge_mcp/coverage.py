@@ -18,7 +18,9 @@ def _overlap(a: str, b: str) -> bool:
 
 def lines_of(doc: dict) -> list[dict]:
     """The declaration's lines as the rule reads them. A catalogue item counts by its `class`; an item without
-    one says nothing about the material, and the line's substrate is then not tested (`subs_unknown`)."""
+    one says nothing about the material, and the line's substrate is then not tested (`subs_unknown`).
+    Finishing is kept in two pools: what the shop does itself, and what a partner does (the line's
+    `finishingOutsourced`, a finishing machine with `operated: partner`, or everything on a partner-operated line)."""
     out = []
     for ln in ((doc.get("capability") or {}).get("lines")) or []:
         if not isinstance(ln, dict):
@@ -31,12 +33,16 @@ def lines_of(doc: dict) -> list[dict]:
                 subs.append(_short(s["class"]))
             elif isinstance(s, dict):
                 unknown = True
-        fin = [_short(x) for x in (ln.get("finishing") or []) if isinstance(x, str)]
+        partner = ln.get("operated") == "partner"
+        own, out_ = [], [_short(x) for x in (ln.get("finishingOutsourced") or []) if isinstance(x, str)]
+        (out_ if partner else own).extend(_short(x) for x in (ln.get("finishing") or []) if isinstance(x, str))
         for fm in ln.get("finishingMachines") or []:
             if isinstance(fm, dict):
-                fin += [_short(x) for x in (fm.get("serves") or []) if isinstance(x, str)]
+                op = fm.get("operated") if fm.get("operated") in ("own", "partner") else ("partner" if partner else "own")
+                (out_ if op == "partner" else own).extend(_short(x) for x in (fm.get("serves") or []) if isinstance(x, str))
         out.append({"tech": _short(ln.get("technology")), "subs": subs, "subs_unknown": unknown,
-                    "cols": [_short(c) for c in (ln.get("colorModes") or []) if isinstance(c, str)], "fin": fin})
+                    "cols": [_short(c) for c in (ln.get("colorModes") or []) if isinstance(c, str)],
+                    "fin": own + out_, "fin_own": own, "partner": partner})
     return out
 
 
@@ -45,19 +51,22 @@ def envelope_of(term: dict) -> dict:
     return {"tech": g("supportsTechnology"), "sub": g("supportsSubstrate"), "col": g("supportsColorMode"), "req": g("requiresFinishing")}
 
 
+def _line_miss(ln: dict, env: dict) -> str | None:
+    """None = this line carries the template's technology, substrate and colour mode; else the first one it lacks."""
+    if env["tech"] and not any(_overlap(ln["tech"], e) for e in env["tech"]):
+        return "technology"
+    if env["sub"] and not ln["subs_unknown"] and not any(_overlap(s, e) for s in ln["subs"] for e in env["sub"]):
+        return "substrate"
+    if env["col"] and not any(_overlap(c, e) for c in ln["cols"] for e in env["col"]):
+        return "colour mode"
+    return None
+
+
 def why_not(lines: list[dict], env: dict) -> str | None:
     """None = covered. Otherwise the first thing that is missing, in words a print shop can act on."""
     if not lines:
         return "no production line"
-    def line_ok(ln):
-        if env["tech"] and not any(_overlap(ln["tech"], e) for e in env["tech"]):
-            return "technology"
-        if env["sub"] and not ln["subs_unknown"] and not any(_overlap(s, e) for s in ln["subs"] for e in env["sub"]):
-            return "substrate"
-        if env["col"] and not any(_overlap(c, e) for c in ln["cols"] for e in env["col"]):
-            return "colour mode"
-        return None
-    misses = [line_ok(ln) for ln in lines]
+    misses = [_line_miss(ln, env) for ln in lines]
     if all(misses):
         order = ("colour mode", "substrate", "technology")          # say the nearest miss: the line that got furthest
         best = min(misses, key=order.index)
@@ -69,20 +78,36 @@ def why_not(lines: list[dict], env: dict) -> str | None:
     return None
 
 
+def production_of(lines: list[dict], env: dict) -> str | None:
+    """Who makes a covered template: «in-house», «partly-outsourced» or «outsourced». None when it is not covered."""
+    if why_not(lines, env) is not None:
+        return None
+    own_press = any(not ln["partner"] for ln in lines if _line_miss(ln, env) is None)
+    own_fin = any(_overlap(p, r) for ln in lines for p in ln["fin_own"] for r in env["req"]) if env["req"] else own_press
+    if own_press and own_fin:
+        return "in-house"
+    return "partly-outsourced" if (own_press or own_fin) else "outsourced"
+
+
 def covered(doc: dict, templates: dict[str, dict]) -> dict:
-    """{follows: [template URIs the declaration covers], not: {template URI: why}} for every product template given.
-    `templates` maps a template's URI or path to its term (or to an envelope already made with envelope_of)."""
+    """{follows: [template URIs the declaration covers], not: {template URI: why}, production: {template URI: who}}
+    for every product template given. `production` names only the covered templates that are NOT made wholly in-house
+    («partly-outsourced», «outsourced»). `templates` maps a template's URI or path to its term (or to an envelope
+    already made with envelope_of)."""
     lines = lines_of(doc)
-    follows, no = [], {}
+    follows, no, prod = [], {}, {}
     for key, t in templates.items():
         env = t if set(t) >= {"tech", "sub", "col", "req"} and "id" not in t else envelope_of(t)
         uri = key if str(key).startswith(V) else V + str(key)
         w = why_not(lines, env)
         if w is None:
             follows.append(uri)
+            who = production_of(lines, env)
+            if who != "in-house":
+                prod[uri] = who
         else:
             no[uri] = w
-    return {"follows": sorted(follows), "not": dict(sorted(no.items()))}
+    return {"follows": sorted(follows), "not": dict(sorted(no.items())), "production": dict(sorted(prod.items()))}
 
 
 def beyond(doc: dict, templates: dict[str, dict]) -> dict[str, str]:

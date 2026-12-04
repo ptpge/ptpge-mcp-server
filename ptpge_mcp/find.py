@@ -201,6 +201,16 @@ def find_vendors(args: dict, cache=None) -> dict:
             # 0.46.0 (SD-0118): templates the shop accepts a request for — «who can make X» reads offerings and this list
             accepts = sorted({str(u) for u in (decl.get("acceptsRequestsFor") or []) if isinstance(u, str)})
             req_hit = bool(product) and any(_wants(product, u) for u in accepts)
+            # 0.48.0 (SD-0119): who makes a requested template — derived from the same declaration (operated,
+            # finishingOutsourced); only the ones not made wholly in-house are named
+            req_prod = {}
+            if accepts and cache is not None:
+                try:
+                    from .coverage import covered, templates_from
+                    _tp = templates_from(cache)
+                    req_prod = {u: w for u, w in covered(decl, {u: _tp[u] for u in accepts if u in _tp}).get("production", {}).items()}
+                except Exception:  # noqa: BLE001
+                    req_prod = {}
             # TN-2: a certification reaches an offering through its production line (lines[].certifications narrows the
             # site; absent = inherits) — a Swan-licensed shop whose UV flatbed is outside the licence does not match
             # «posters + nordic-swan». Likewise technology and substrate are judged on the offering's own line.
@@ -246,6 +256,7 @@ def find_vendors(args: dict, cache=None) -> dict:
                 "cities": sorted({str(s.get("city")) for s in sites if s.get("city")}),
                 "products": products,
                 "acceptsRequestsFor": accepts,
+                **({"requestsProduction": req_prod} if req_prod else {}),
                 "technologies": techs,
                 "certifications": certs,
                 "offerings": [{"product": o.get("product"), "name": o.get("name"), "minimumQuantity": o.get("minimumQuantity"),

@@ -785,6 +785,10 @@ def _check_coverage(decl: dict, cache, warnings: list) -> dict | None:
         warnings.append(f"acceptsRequestsFor[{i}]: {u.rsplit('/', 1)[-1]} does not follow from the capability — {why}")
     return {"stated": len(stated), "follows": len(stated) - len(not_covered),
             "notCovered": {u.rsplit("/", 1)[-1]: w for u, w in not_covered.items()},
+            # 0.48.0: who makes it — only the stated templates that are not made wholly in-house
+            "production": {u.rsplit("/", 1)[-1]: w for u, w in res.get("production", {}).items() if u in stated},
+            # 0.48.0: who makes it — only the stated templates that are not made wholly in-house
+            "production": {u.rsplit("/", 1)[-1]: w for u, w in res.get("production", {}).items() if u in stated},
             "rule": "A template follows when one line has a technology, a substrate and a colour mode the template allows, "
                     "and the shop has one of the operations the template cannot be made without (requiresFinishing)."}
 
