@@ -201,7 +201,7 @@ def find_vendors(args: dict, cache=None) -> dict:
             # 0.46.0 (SD-0118): templates the shop accepts a request for — «who can make X» reads offerings and this list
             accepts = sorted({str(u) for u in (decl.get("acceptsRequestsFor") or []) if isinstance(u, str)})
             req_hit = bool(product) and any(_wants(product, u) for u in accepts)
-            # 0.48.0 (SD-0119): who makes a requested template — derived from the same declaration (operated,
+            # 0.48.1 (SD-0119): who makes a requested template — derived from the same declaration (operated,
             # finishingOutsourced); only the ones not made wholly in-house are named
             req_prod = {}
             if accepts and cache is not None:

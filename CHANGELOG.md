@@ -6,6 +6,13 @@ Model Context Protocol. Endpoint: `mcp.ptpge.org`.
 Versioning: **semver** (software). Dates reflect the project work log.
 See SD-0044 for the versioning & changelog policy.
 
+## 0.48.1 — 2026-12-04
+
+- **A line that does not state `operated` is read as its site's.** Order: the machine, else the line, else the line's `site`,
+  else own. Before, a line on a partner-operated site with no `operated` of its own was read as the shop's own, so a declaration
+  could say «partner country: NO» and «every offering in-house» at once. Production per offering (`check`), production per
+  accepted template (`validate-document`, `find`) and the coverage rule read it the same way. 16 coverage vectors.
+
 ## 0.48.0 — 2026-12-04
 
 - **vendor-declaration/1 has `lines[].finishingOutsourced`** (optional, additive): completions the shop sends to a partner when

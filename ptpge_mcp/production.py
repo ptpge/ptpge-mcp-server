@@ -10,8 +10,8 @@ Input: a vendor-declaration/1 document (dict). Output: one record per offering �
      "certificationsCovering": [<term URI> …],  # certifications that hold where every own step is made
      "notDocumented": [<step> …]}               # partner steps: nothing is known about the partner's certifications
 
-Rule (SD-0114): `operated` is stated on the equipment (presses, finishing machines) with the line as default and
-`own` as the default of defaults. The offering uses the line's press(es) plus the completions and embellishments the
+Rule (SD-0114): `operated` is stated on the equipment (presses, finishing machines) with the line as default, the
+line's site as the line's default (4.12.2026), and `own` as the default of defaults. The offering uses the line's press(es) plus the completions and embellishments the
 offering supports that the line performs. Nothing is stored on the product — this is computed, so the equipment and
 the product can never disagree. 4.12.2026: a completion in the line's `finishingOutsourced` is a partner step. Byte-identical copy: tools/production_status.py ↔ mcp-server/ptpge_mcp/production.py.
 """
@@ -53,8 +53,8 @@ def derive(doc: dict) -> list[dict]:
     for i, off in enumerate(doc.get("offerings") or []):
         li = off.get("line")
         line = lines[li] if isinstance(li, int) and 0 <= li < len(lines) else {}
-        line_op = _op(line, "own")
         site_id = line.get("site")
+        line_op = _op(line, _op(sites.get(site_id), "own"))      # 4.12.2026: a line that does not say stands as its site does
         steps: list[dict] = []
         # 1. printing — the line's presses
         presses = line.get("presses") or []

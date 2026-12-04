@@ -29,7 +29,9 @@ def _mixed():
 
 
 def test_without_fields_everything_is_in_house():
-    out = derive(DECL)
+    bare = {k: v for k, v in DECL.items() if k != "sites"}      # the shop's file states a partner-run site since 2.12; «without fields» means without it
+    bare["capability"] = dict(bare["capability"], lines=[{k: v for k, v in ln.items() if k != "site"} for ln in bare["capability"]["lines"]])
+    out = derive(bare)
     assert out and all(r["production"] == "in-house" for r in out)
     assert all(r["countries"] == ["NO"] for r in out)   # falls back to the vendor's country
 
@@ -61,3 +63,20 @@ def test_press_level_override_beats_line_default():
     # the declaration this test reads (trykkverk.no) has had production sites since 2.11 — the step carries the line's site
     assert bc["steps"][0] == {"step": "printing", "operated": "own", "site": ln.get("site")}
     assert bc["production"] in ("in-house", "partly-outsourced")
+
+
+def test_a_line_that_does_not_say_stands_as_its_site_does():
+    """4.12.2026: the machine says; else the line; else the line's site; else the shop itself."""
+    import copy
+    d = copy.deepcopy(DECL)
+    d["sites"] = [{"id": "plant", "country": "NO", "operated": "partner"}]
+    for ln in d["capability"]["lines"]:
+        ln["site"] = "plant"; ln.pop("operated", None)
+        for m in (ln.get("presses") or []) + (ln.get("finishingMachines") or []):
+            m.pop("operated", None)
+    out = derive(d)
+    assert out and all(r["production"] == "outsourced" and r["countries"] == [] for r in out)
+    assert summary(d)["offerings"]["outsourced"] == len(out) and summary(d)["partnerCountries"] == ["NO"]
+    d["capability"]["lines"][0]["operated"] = "own"                      # the line is believed over its site
+    li0 = [r for r, off in zip(derive(d), d["offerings"]) if off.get("line") == 0]
+    assert li0 and all(r["production"] == "in-house" for r in li0)

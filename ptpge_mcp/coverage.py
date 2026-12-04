@@ -20,8 +20,10 @@ def lines_of(doc: dict) -> list[dict]:
     """The declaration's lines as the rule reads them. A catalogue item counts by its `class`; an item without
     one says nothing about the material, and the line's substrate is then not tested (`subs_unknown`).
     Finishing is kept in two pools: what the shop does itself, and what a partner does (the line's
-    `finishingOutsourced`, a finishing machine with `operated: partner`, or everything on a partner-operated line)."""
+    `finishingOutsourced`, a finishing machine with `operated: partner`, or everything on a partner-operated line).
+    Who operates: the machine says; else the line; else the line's site; else the shop itself."""
     out = []
+    site_op = {s.get("id"): s.get("operated") for s in (doc.get("sites") or []) if isinstance(s, dict)}
     for ln in ((doc.get("capability") or {}).get("lines")) or []:
         if not isinstance(ln, dict):
             continue
@@ -33,7 +35,7 @@ def lines_of(doc: dict) -> list[dict]:
                 subs.append(_short(s["class"]))
             elif isinstance(s, dict):
                 unknown = True
-        partner = ln.get("operated") == "partner"
+        partner = (ln.get("operated") if ln.get("operated") in ("own", "partner") else site_op.get(ln.get("site"))) == "partner"
         own, out_ = [], [_short(x) for x in (ln.get("finishingOutsourced") or []) if isinstance(x, str)]
         (out_ if partner else own).extend(_short(x) for x in (ln.get("finishing") or []) if isinstance(x, str))
         for fm in ln.get("finishingMachines") or []:
