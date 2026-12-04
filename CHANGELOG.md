@@ -6,6 +6,13 @@ Model Context Protocol. Endpoint: `mcp.ptpge.org`.
 Versioning: **semver** (software). Dates reflect the project work log.
 See SD-0044 for the versioning & changelog policy.
 
+## 0.45.1 — 2026-12-04
+
+- `ptpge_find_vendors`: **a shop that declares no offerings no longer matches a product query.** A product is matched on
+  `offerings[].product`; a declaration without offerings passed every product filter, so an empty declaration was returned for
+  any product — and was the only answer where no other shop offered it. Queries on technology, substrate or certification
+  alone are unchanged: they are answered from the production lines.
+
 ## 0.45.0 — 2026-12-03
 
 - `ptpge_validate_document` and `POST /validate-document` know two proposed documents: **order/1** (shape, vocabulary, and the

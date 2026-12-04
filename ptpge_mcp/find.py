@@ -220,7 +220,13 @@ def find_vendors(args: dict, cache=None) -> dict:
                     return False
                 return True
             matched_offers = [o for o in offers if _offer_ok(o)]
-            if (product or technology or substrate or certification) and offers and not matched_offers:
+            # 0.45.1 (4.12.2026): a product is matched on offerings only — a shop that declares none cannot answer
+            # «who makes calendars». Until now an empty declaration passed every product query (and was the only answer
+            # to some). Technology, substrate and certification without a product stay capability questions: the lines
+            # were judged above, and offerings narrow the answer only when the shop has any.
+            if product and not matched_offers:
+                continue
+            if (technology or substrate or certification) and offers and not matched_offers:
                 continue
             if member_of and not any(_wants(member_of, str(o)) for o in (decl.get("memberOf") or [])):
                 continue
