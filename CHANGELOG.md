@@ -6,6 +6,11 @@ Model Context Protocol. Endpoint: `mcp.ptpge.org`.
 Versioning: **semver** (software). Dates reflect the project work log.
 See SD-0044 for the versioning & changelog policy.
 
+## 0.48.2 — 2026-12-04
+
+- **One address.** `mcp.ptpge.org` is the server; `open.mcp.ptpge.org` was the open mirror of the beta and stays as an
+  alias. Messages that named the mirror now name `mcp.ptpge.org`. No tool changes.
+
 ## 0.48.1 — 2026-12-04
 
 - **A line that does not state `operated` is read as its site's.** Order: the machine, else the line, else the line's `site`,

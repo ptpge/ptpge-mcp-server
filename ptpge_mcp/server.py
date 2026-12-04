@@ -2073,7 +2073,7 @@ class CapabilityTokenMiddleware(BaseHTTPMiddleware):
         return JSONResponse(
             {"error": "token_required",
              "detail": "This endpoint uses personal connector URLs. Use the URL from your "
-                       "welcome email (https://open.mcp.ptpge.org/mcp?t=...), or apply at "
+                       "welcome email (https://mcp.ptpge.org/mcp?t=...), or apply at "
                        "https://register.ptpge.org/."},
             status_code=401)
 
