@@ -6,6 +6,15 @@ Model Context Protocol. Endpoint: `mcp.ptpge.org`.
 Versioning: **semver** (software). Dates reflect the project work log.
 See SD-0044 for the versioning & changelog policy.
 
+## 0.47.0 — 2026-12-04
+
+- **What a shop accepts must follow from what it has (SD-0119).** `ptpge_validate_document`, `POST /validate-document` and
+  `/check` recompute `acceptsRequestsFor` from the capability in the same declaration. A template stated there that the lines do
+  not carry is named in a warning with the reason (`needs one of: kiss-cutting, die-cutting, laser-cutting`); the result carries
+  `checked.acceptsRequestsFor` with `stated`, `follows` and `notCovered`. The rule (`ptpge_mcp/coverage.py`, identical to the
+  reference `tools/coverage.py`): one line has a technology, a substrate and a colour mode the template allows, and the shop has
+  one of the operations the template cannot be made without (`requiresFinishing`, new on product templates).
+
 ## 0.46.0 — 2026-12-04
 
 - **vendor-declaration/1 has `acceptsRequestsFor`** (optional, additive): the product templates a print shop accepts a request

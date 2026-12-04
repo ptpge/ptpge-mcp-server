@@ -472,6 +472,7 @@ def check_domain(domain: str, cache=None, document: str | None = None) -> dict:
                 # semantic checks mirrored from tools/validate_declaration.py
                 lines = ((decl.get("capability") or {}).get("lines")) or []
                 _check_requests(decl, cache, s2.errors)
+                _check_coverage(decl, cache, s2.warnings)     # 0.47.0 (SD-0119)
                 for i, off in enumerate(decl.get("offerings") or []):
                     pt = cache.get_term(off.get("product", "")) if cache is not None else None
                     if pt is not None and pt.get("elementType") != "product":
@@ -763,6 +764,31 @@ def _check_requests(decl: dict, cache, errors: list) -> None:
             errors.append(f"acceptsRequestsFor[{i}] is not a product template")
 
 
+def _check_coverage(decl: dict, cache, warnings: list) -> dict | None:
+    """0.47.0 (SD-0119): what the shop accepts must follow from what it has. `acceptsRequestsFor` is recomputed from
+    the capability in the same document; a template stated there that the lines do not carry is named in a warning —
+    the document is still valid (the schema is met), but the statement does not follow from the shop's own words."""
+    if cache is None or not isinstance(decl.get("acceptsRequestsFor"), list):
+        return None
+    try:
+        from .coverage import covered, templates_from
+        tpl = templates_from(cache)
+        if not tpl or not any(t.get("requiresFinishing") or t.get("supportsTechnology") for t in tpl.values()):
+            return None      # the vocabulary on hand carries no envelopes — say nothing rather than guess
+        res = covered(decl, tpl)
+    except Exception:  # noqa: BLE001 — never fail a check over the derived view
+        return None
+    stated = [u for u in decl["acceptsRequestsFor"] if isinstance(u, str)]
+    not_covered = {u: res["not"][u] for u in stated if u in res["not"]}
+    for u, why in not_covered.items():
+        i = decl["acceptsRequestsFor"].index(u)
+        warnings.append(f"acceptsRequestsFor[{i}]: {u.rsplit('/', 1)[-1]} does not follow from the capability — {why}")
+    return {"stated": len(stated), "follows": len(stated) - len(not_covered),
+            "notCovered": {u.rsplit("/", 1)[-1]: w for u, w in not_covered.items()},
+            "rule": "A template follows when one line has a technology, a substrate and a colour mode the template allows, "
+                    "and the shop has one of the operations the template cannot be made without (requiresFinishing)."}
+
+
 def _check_sites(decl: dict, errors: list) -> None:
     """SD-0114: sites[] ids unique; line.site must point at one."""
     ids = [s.get("id") for s in (decl.get("sites") or []) if isinstance(s, dict)]
@@ -815,6 +841,9 @@ def validate_document(doc: Any, cache=None) -> dict:
     if key == "vendor-declaration/1" and cache is not None:
         lines = ((doc.get("capability") or {}).get("lines")) or []
         _check_requests(doc, cache, out["errors"])
+        _cov = _check_coverage(doc, cache, out["warnings"])      # 0.47.0 (SD-0119)
+        if _cov:
+            out["checked"]["acceptsRequestsFor"] = _cov
         for i, off in enumerate(doc.get("offerings") or []):
             pt = cache.get_term(off.get("product", ""))
             if pt is not None and pt.get("elementType") != "product":
