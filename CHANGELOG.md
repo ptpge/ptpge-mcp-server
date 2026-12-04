@@ -6,6 +6,15 @@ Model Context Protocol. Endpoint: `mcp.ptpge.org`.
 Versioning: **semver** (software). Dates reflect the project work log.
 See SD-0044 for the versioning & changelog policy.
 
+## 0.49.0 — 2026-12-04
+
+- **The register as it stands.** ptpge.org now admits an identity by rule, at once (control of the domain and a valid
+  document; SD-0120). Such an entry is published under `ptpge.org/adopt/live/` and reaches `api.ptpge.org` with the next
+  release. Every register read in this server (`ptpge_check_domain`, `ptpge_find_vendors`, `ptpge_find_suppliers`,
+  relations, `/check.json`, `/validate-document`) now sees the published entries plus the live ones; where both exist, the
+  one modified last. One file is read (`index.json`), cached for a minute; if it cannot be read the published register
+  stands. New module `live_register.py`; env `PTPGE_LIVE_REGISTER_URL` (empty = off).
+
 ## 0.48.2 — 2026-12-04
 
 - **One address.** `mcp.ptpge.org` is the server; `open.mcp.ptpge.org` was the open mirror of the beta and stays as an

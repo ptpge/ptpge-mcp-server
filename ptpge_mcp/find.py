@@ -38,6 +38,12 @@ def _get(client: httpx.Client, url: str) -> Any:
         data = r.json() if r.status_code == 200 else None
     except Exception:  # noqa: BLE001
         data = None
+    if "/v1/vendors" in url or "/v1/suppliers" in url or "/v1/organizations" in url:      # 0.49.0 (SD-0120): the register as it stands
+        from .live_register import with_live
+        merged = with_live(client, url, data)
+        with _lock:
+            _cache[url] = (now + 60.0, merged)          # a live entry may arrive any minute
+        return merged
     with _lock:
         _cache[url] = (now + (_TTL if data is not None else 60.0), data)
     return data
@@ -201,7 +207,7 @@ def find_vendors(args: dict, cache=None) -> dict:
             # 0.46.0 (SD-0118): templates the shop accepts a request for — «who can make X» reads offerings and this list
             accepts = sorted({str(u) for u in (decl.get("acceptsRequestsFor") or []) if isinstance(u, str)})
             req_hit = bool(product) and any(_wants(product, u) for u in accepts)
-            # 0.48.2 (SD-0119): who makes a requested template — derived from the same declaration (operated,
+            # 0.49.0 (SD-0119): who makes a requested template — derived from the same declaration (operated,
             # finishingOutsourced); only the ones not made wholly in-house are named
             req_prod = {}
             if accepts and cache is not None:

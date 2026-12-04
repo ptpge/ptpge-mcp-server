@@ -181,6 +181,18 @@ _DEAD_ATTR = "_ptpge_dead_hosts"
 
 
 def _get_json(client: httpx.Client, url: str) -> tuple[int | None, Any, str | None]:
+    """(status, parsed-or-None, error-text-or-None). A register address answers with the register as it stands:
+    what the build has published plus what ptpge.org has admitted since (0.49.0, SD-0120 — live_register)."""
+    status, data, err = _get_json_plain(client, url)
+    if "ptpge.org/v1/" in url and ("/v1/vendors" in url or "/v1/suppliers" in url or "/v1/organizations" in url):
+        from .live_register import with_live
+        merged = with_live(client, url, data if isinstance(data, dict) else None)
+        if merged is not None and merged is not data:
+            return 200, merged, None
+    return status, data, err
+
+
+def _get_json_plain(client: httpx.Client, url: str) -> tuple[int | None, Any, str | None]:
     """(status, parsed-or-None, error-text-or-None)."""
     dead: set = getattr(client, _DEAD_ATTR, None) or set()
     host = urlparse(url).hostname or ""
@@ -785,9 +797,9 @@ def _check_coverage(decl: dict, cache, warnings: list) -> dict | None:
         warnings.append(f"acceptsRequestsFor[{i}]: {u.rsplit('/', 1)[-1]} does not follow from the capability — {why}")
     return {"stated": len(stated), "follows": len(stated) - len(not_covered),
             "notCovered": {u.rsplit("/", 1)[-1]: w for u, w in not_covered.items()},
-            # 0.48.2: who makes it — only the stated templates that are not made wholly in-house
+            # 0.49.0: who makes it — only the stated templates that are not made wholly in-house
             "production": {u.rsplit("/", 1)[-1]: w for u, w in res.get("production", {}).items() if u in stated},
-            # 0.48.2: who makes it — only the stated templates that are not made wholly in-house
+            # 0.49.0: who makes it — only the stated templates that are not made wholly in-house
             "production": {u.rsplit("/", 1)[-1]: w for u, w in res.get("production", {}).items() if u in stated},
             "rule": "A template follows when one line has a technology, a substrate and a colour mode the template allows, "
                     "and the shop has one of the operations the template cannot be made without (requiresFinishing)."}
