@@ -198,6 +198,9 @@ def find_vendors(args: dict, cache=None) -> dict:
             if substrate and not any(_wants(substrate, s) for s in subs):
                 continue
             products = sorted({str(o.get("product")) for o in offers if o.get("product")})
+            # 0.46.0 (SD-0118): templates the shop accepts a request for — «who can make X» reads offerings and this list
+            accepts = sorted({str(u) for u in (decl.get("acceptsRequestsFor") or []) if isinstance(u, str)})
+            req_hit = bool(product) and any(_wants(product, u) for u in accepts)
             # TN-2: a certification reaches an offering through its production line (lines[].certifications narrows the
             # site; absent = inherits) — a Swan-licensed shop whose UV flatbed is outside the licence does not match
             # «posters + nordic-swan». Likewise technology and substrate are judged on the offering's own line.
@@ -224,9 +227,9 @@ def find_vendors(args: dict, cache=None) -> dict:
             # «who makes calendars». Until now an empty declaration passed every product query (and was the only answer
             # to some). Technology, substrate and certification without a product stay capability questions: the lines
             # were judged above, and offerings narrow the answer only when the shop has any.
-            if product and not matched_offers:
+            if product and not matched_offers and not req_hit:
                 continue
-            if (technology or substrate or certification) and offers and not matched_offers:
+            if (technology or substrate or certification) and offers and not matched_offers and not req_hit:
                 continue
             if member_of and not any(_wants(member_of, str(o)) for o in (decl.get("memberOf") or [])):
                 continue
@@ -242,10 +245,12 @@ def find_vendors(args: dict, cache=None) -> dict:
                 "countries": countries,
                 "cities": sorted({str(s.get("city")) for s in sites if s.get("city")}),
                 "products": products,
+                "acceptsRequestsFor": accepts,
                 "technologies": techs,
                 "certifications": certs,
                 "offerings": [{"product": o.get("product"), "name": o.get("name"), "minimumQuantity": o.get("minimumQuantity"),
                                "leadTimeWorkingDays": o.get("leadTimeWorkingDays")} for o in matched_offers[:12]],
+                **({"matchedOn": [w for w, hit in (("offering", bool(matched_offers)), ("request", req_hit)) if hit]} if product else {}),
                 "doors": {"declaration": url, "manifest": f"https://{host}/.well-known/ucp", "register": ident},
                 "modified": decl.get("modified"),
             })
@@ -260,6 +265,8 @@ def find_vendors(args: dict, cache=None) -> dict:
                                      ("substrate", substrate), ("member_of", member_of), ("text", text)) if v},
         "considered": considered, "count": len(results), "vendors": results,
         "note": ("Who can — from each shop's own published declaration (the file is the source), never ranked, never priced. "
+                 "A product matches on an offering (a narrowed configuration with terms) or on `acceptsRequestsFor` (the shop takes a "
+                 "request for the whole template; ask for a quote) — `matchedOn` says which. "
                  "For price, lead time and an order: fetch the shop's manifest at doors.manifest and use the MCP endpoint it declares; "
                  "the spec fingerprint (ptpge_fingerprint) is the same key in every shop."),
     }

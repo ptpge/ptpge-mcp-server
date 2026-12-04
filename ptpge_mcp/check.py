@@ -471,6 +471,7 @@ def check_domain(domain: str, cache=None, document: str | None = None) -> dict:
                     s2.errors.append(f"manifest says identity {identity_from_manifest}, declaration says {declared_identity}")
                 # semantic checks mirrored from tools/validate_declaration.py
                 lines = ((decl.get("capability") or {}).get("lines")) or []
+                _check_requests(decl, cache, s2.errors)
                 for i, off in enumerate(decl.get("offerings") or []):
                     pt = cache.get_term(off.get("product", "")) if cache is not None else None
                     if pt is not None and pt.get("elementType") != "product":
@@ -752,6 +753,16 @@ def _relations_view(client, decl: dict) -> dict | None:
         return None
 
 
+def _check_requests(decl: dict, cache, errors: list) -> None:
+    """0.46.0 (SD-0118): `acceptsRequestsFor` names product templates — the schema checks the address, this the term."""
+    if cache is None:
+        return
+    for i, p in enumerate(decl.get("acceptsRequestsFor") or []):
+        t = cache.get_term(p) if isinstance(p, str) else None
+        if t is not None and t.get("elementType") != "product":
+            errors.append(f"acceptsRequestsFor[{i}] is not a product template")
+
+
 def _check_sites(decl: dict, errors: list) -> None:
     """SD-0114: sites[] ids unique; line.site must point at one."""
     ids = [s.get("id") for s in (decl.get("sites") or []) if isinstance(s, dict)]
@@ -803,6 +814,7 @@ def validate_document(doc: Any, cache=None) -> dict:
     # declaration semantics (same as /check)
     if key == "vendor-declaration/1" and cache is not None:
         lines = ((doc.get("capability") or {}).get("lines")) or []
+        _check_requests(doc, cache, out["errors"])
         for i, off in enumerate(doc.get("offerings") or []):
             pt = cache.get_term(off.get("product", ""))
             if pt is not None and pt.get("elementType") != "product":

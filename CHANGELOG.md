@@ -6,6 +6,16 @@ Model Context Protocol. Endpoint: `mcp.ptpge.org`.
 Versioning: **semver** (software). Dates reflect the project work log.
 See SD-0044 for the versioning & changelog policy.
 
+## 0.46.0 — 2026-12-04
+
+- **vendor-declaration/1 has `acceptsRequestsFor`** (optional, additive): the product templates a print shop accepts a request
+  for — a statement about the shop, with no price, lead time or channel in it. A product may be there and in `offerings`.
+- `ptpge_find_vendors`: a product query reads `offerings[].product` **and** `acceptsRequestsFor`. Each shop carries
+  `acceptsRequestsFor`, and with a product filter `matchedOn` — `offering`, `request` or both.
+- `ptpge_validate_document` and `ptpge_check_domain`: every entry of `acceptsRequestsFor` must be a product template.
+- **ucp-manifest/1 has `ptpge.pricing`** (optional): how the price is reached for those templates — `mode` «quote_required», the
+  capability the request goes through. No code here: the schema is read from ptpge.org, so this server follows it once it is published.
+
 ## 0.45.1 — 2026-12-04
 
 - `ptpge_find_vendors`: **a shop that declares no offerings no longer matches a product query.** A product is matched on
