@@ -6,6 +6,14 @@ Model Context Protocol. Endpoint: `mcp.ptpge.org`.
 Versioning: **semver** (software). Dates reflect the project work log.
 See SD-0044 for the versioning & changelog policy.
 
+## 0.50.0 — 2026-12-05
+
+- The registers have two steps: the rule admits an identity (`review: pending`), and the steward reviews it before it is in a
+  published release. An entry that waits for review answers when its own address is asked for, with the field saying so, and
+  is left out of the register's list: `ptpge_find_vendors` and `ptpge_find_suppliers` find what has been reviewed. A reviewed
+  entry that is claimed again under another name stands as it was until the change is reviewed.
+- `ptpge_check_domain` and `/check.json` say when the identity found is pending (`agentSees.registerReview`).
+
 ## 0.49.0 — 2026-12-04
 
 - **The register as it stands.** ptpge.org now admits an identity by rule, at once (control of the domain and a valid

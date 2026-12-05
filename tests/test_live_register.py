@@ -74,3 +74,16 @@ def test_only_register_addresses_are_touched():
     assert lr.with_live(c, API + "ordering/products/flyers.jsonld", {"a": 1}) == {"a": 1} and c.calls == []
     assert lr.with_live(c, "https://ptpge.org/v1/vendors/ny-trykk", None) == NEW
     assert lr.with_live(c, API + "suppliers.jsonld", {"narrower": []}) == {"narrower": []}
+
+
+def test_an_entry_that_waits_for_review_answers_at_its_address_but_is_not_listed():
+    """0.50.0 — two steps: the rule admits, the steward reviews. A search finds what has been reviewed."""
+    pending = dict(NEW, review="pending")
+    changed = dict(OLD_LIVE, review="pending")                                            # a reviewed entry claimed again under another name
+    c = Client({"entries": [pending, changed]}, _api())
+    assert [e["label"]["en"] for e in find._register(c, "vendors")] == ["Gammel"]         # the published, reviewed entry stands; the new one is not listed
+    assert check._get_json(c, API + "vendors/ny-trykk.jsonld")[1]["review"] == "pending"  # its own address answers, and says so
+    assert check._get_json(c, API + "vendors/index.jsonld")[1]["narrower"] == [OLD["id"]]
+    lr.reset(); find._cache.clear()
+    c = Client({"entries": [dict(NEW, review="approved", reviewedOn="2026-12-05")]}, _api())
+    assert sorted(e["label"]["en"] for e in find._register(c, "vendors")) == ["Gammel", "Ny Trykk"]

@@ -6,6 +6,9 @@ register from that moment. The entry is published as a static file under ptpge.o
 have it. This module lets every reader in this server see the register as it stands: the published entries plus the live ones,
 and where both exist the one modified last.
 
+Two steps since 0.50.0: the rule admits (review: pending), the steward reviews. A pending entry is returned when its own
+address is asked for, with the field saying so, and is left out of the register's list.
+
 One file is read (index.json, every live entry in full), cached for a minute. Any failure means «no live entries»: the
 published register is always a correct answer, only an older one.
 """
@@ -62,12 +65,16 @@ def with_live(client: Any, url: str, published: Any) -> Any:
     m = _ENTRY.match(url or "")
     if m and m.group(2) != "index":
         live = entries(client).get(f"https://ptpge.org/v1/{m.group(1)}/{m.group(2)}")
+        if live and live.get("review") == "pending" and isinstance(published, dict):
+            return published                           # a reviewed entry stands until the change to it is reviewed
         if live and (not isinstance(published, dict) or str(live.get("modified") or "") > str(published.get("modified") or "")):
             return live
         return published
     m = _INDEX.match(url or "")
     if m:
-        ids = [i for i in entries(client) if i.startswith(f"https://ptpge.org/v1/{m.group(1)}/")]
+        # 0.50.0 (5.12.2026): an entry that waits for the steward's review answers at its own address but is not listed —
+        # a search finds what has been reviewed.
+        ids = [i for i, e in entries(client).items() if i.startswith(f"https://ptpge.org/v1/{m.group(1)}/") and e.get("review") != "pending"]
         if ids:
             base = dict(published) if isinstance(published, dict) else {"id": f"https://ptpge.org/v1/{m.group(1)}", "narrower": []}
             base["narrower"] = sorted({*(base.get("narrower") or []), *ids})
