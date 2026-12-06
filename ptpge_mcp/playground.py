@@ -198,7 +198,7 @@ __FRAME_HEADER__
   <div class="sub" style="margin-top:8px"><span id="status">connecting…</span></div>
 </header>
 <template id="langtpl"><span class="pill" id="langbtn" onclick="langMenu(event)">
-        <span class="fl" id="langflag">🇬🇧</span> <b id="langcode">EN</b> <span class="car">▾</span>
+        <span class="fl" id="langflag">🇺🇸</span> <b id="langcode">EN</b> <span class="car">▾</span>
         <span id="langlist"></span>
       </span></template>
 <script>(function(){var t=document.getElementById('langtpl'),b=document.getElementById('themebtn');if(t&&b){b.parentNode.insertBefore(t.content.cloneNode(true),b);}})();</script>
@@ -1672,12 +1672,12 @@ async function convVerify(idx, presetShort) {
   finally { if (btn) btn.disabled = false; }
 }
 PRODUCTS[0].langs = CONV;
-const CONV_FLAGS = {en:"🇬🇧",de:"🇩🇪",nb:"🇳🇴",nl:"🇳🇱",sv:"🇸🇪",da:"🇩🇰",fi:"🇫🇮",is:"🇮🇸",fr:"🇫🇷",pl:"🇵🇱",es:"🇪🇸",ja:"🇯🇵",zh:"🇨🇳",pt:"🇵🇹",hi:"🇮🇳"};
+const CONV_FLAGS = {en:"🇺🇸",de:"🇩🇪",nb:"🇳🇴",nl:"🇳🇱",sv:"🇸🇪",da:"🇩🇰",fi:"🇫🇮",is:"🇮🇸",fr:"🇫🇷",pl:"🇵🇱",es:"🇪🇸",ja:"🇯🇵",zh:"🇨🇳",pt:"🇵🇹",hi:"🇮🇳"};
 document.getElementById("conv-btns").innerHTML = CONV.map((L, i) =>
   '<button onclick="convRun(' + i + ')"><span class="fl">' + (CONV_FLAGS[L.code] || "") + '</span>' + L.label + '</button>').join("");
 
 // ————— v2: 13-language UI (same set as gutenlex.org) —————
-const LANG_NAMES = [["en","English","🇬🇧"],["de","Deutsch","🇩🇪"],["nb","Norsk","🇳🇴"],["nl","Nederlands","🇳🇱"],
+const LANG_NAMES = [["en","English","🇺🇸"],["de","Deutsch","🇩🇪"],["nb","Norsk","🇳🇴"],["nl","Nederlands","🇳🇱"],
   ["sv","Svenska","🇸🇪"],["da","Dansk","🇩🇰"],["fi","Suomi","🇫🇮"],["is","Íslenska","🇮🇸"],["fr","Français","🇫🇷"],
   ["pl","Polski","🇵🇱"],["es","Español","🇪🇸"],["ja","日本語","🇯🇵"],["zh","中文","🇨🇳"],["pt","Português","🇵🇹"],["hi","हिन्दी","🇮🇳"]];
 let CUR_LANG = "en";
