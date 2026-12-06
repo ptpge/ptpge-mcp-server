@@ -15,7 +15,7 @@ _PLAYGROUND_TEMPLATE = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
+<meta name="robots" content="index,follow">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f4a35'/%3E%3C/svg%3E">
 <title>Playground — PTPGE</title>
 <style>__FRAME_CSS__</style>
@@ -282,10 +282,10 @@ __FRAME_HEADER__
 
 <details class="card">
   <summary><h2 data-i="t_color">ptpge_resolve_color_notation — the shorthand buyers actually write</h2>
-  <span class="expl" data-i="e_color">"4/1" is a count of separations, not a colour. Watch the same notation resolve differently on different products — and ask when it must.</span></summary>
+  <span class="expl" data-i="e_color">"4/1" is a count of separations, not a color. Watch the same notation resolve differently on different products — and ask when it must.</span></summary>
   <p style="font-size:13px;color:#555;margin:0 0 10px;font-style:italic">
   A buyer writes "CMYK on the front, black on the back" — or just 4/1. But "1" is
-  black on one press and a named spot colour on another, so the number alone cannot
+  black on one press and a named spot color on another, so the number alone cannot
   identify the product. The resolver searches the combinations <em>this product's
   envelope supports</em> whose channel counts sum to that number.</p>
   <div class="row">
@@ -342,11 +342,11 @@ __FRAME_HEADER__
       <button onclick="agentRun()" data-i="b_agent">Run agent &rarr; fingerprint</button><span class="hint" style="margin:0" data-i="h_agent">Complete prompt → one fingerprint. Leave out the fold or the orientation and the agent asks instead of guessing.</span>
       <span id="ag-status" style="font-size:12px;color:#5b7a69"></span>
     </div>
-    <div class="hint" data-i="ag_hint" style="margin-top:8px">The model is handed the same tools an AI agent gets from <code>tools/list</code> and runs the loop itself: search terms, read the envelope, resolve colour counts, validate, fingerprint — every model turn and every <code>tools/call</code> lands in the transcript. Sponsored runs go through <code>/agent/messages</code> on this server — PTPGE pays, the key never leaves the server, prompts are not logged. Your own key is kept only in this browser's localStorage and sent straight to the provider.<br><b>For everyday use, switch on the connector in <a href="https://claude.ai/directory/ptpge-mcp">Claude</a> or ChatGPT (<code>https://mcp.ptpge.org/mcp</code>) — this page is for watching the loop.</b></div>
+    <div class="hint" data-i="ag_hint" style="margin-top:8px">The model is handed the same tools an AI agent gets from <code>tools/list</code> and runs the loop itself: search terms, read the envelope, resolve color counts, validate, fingerprint — every model turn and every <code>tools/call</code> lands in the transcript. Sponsored runs go through <code>/agent/messages</code> on this server — PTPGE pays, the key never leaves the server, prompts are not logged. Your own key is kept only in this browser's localStorage and sent straight to the provider.<br><b>For everyday use, switch on the connector in <a href="https://claude.ai/directory/ptpge-mcp">Claude</a> or ChatGPT (<code>https://mcp.ptpge.org/mcp</code>) — this page is for watching the loop.</b></div>
     <div id="ag-rail" class="rail" style="display:none">
       <div class="rs" data-step="product"><i></i><span>Product</span></div>
       <div class="rs" data-step="words"><i></i><span>The words</span></div>
-      <div class="rs" data-step="colour"><i></i><span>Colour</span></div>
+      <div class="rs" data-step="colour"><i></i><span>Color</span></div>
       <div class="rs" data-step="check"><i></i><span>Check</span></div>
       <div class="rs" data-step="identity"><i></i><span>Identity</span></div>
     </div>
@@ -827,8 +827,8 @@ async function assembleFingerprint() {
   // put it on both surfaces, one-sided prompts on the first surface only.
   for (const b of bindings.slice()) {
     if (b.variable !== "variables/features/color-mode" || b.surface) continue;
-    if (SIDES2.test(raw)) { b.surface = F1; const b2 = { variable: b.variable, surface: F2, value: b.value }; bindings.push(b2); derivedSurface.add(b); derivedSurface.add(b2); steps.push("colour → " + F1 + " + " + F2 + " (two-sided)"); }
-    else if (SIDES1.test(raw)) { b.surface = F1; derivedSurface.add(b); steps.push("colour → " + F1 + " (one-sided)"); }
+    if (SIDES2.test(raw)) { b.surface = F1; const b2 = { variable: b.variable, surface: F2, value: b.value }; bindings.push(b2); derivedSurface.add(b); derivedSurface.add(b2); steps.push("color → " + F1 + " + " + F2 + " (two-sided)"); }
+    else if (SIDES1.test(raw)) { b.surface = F1; derivedSurface.add(b); steps.push("color → " + F1 + " (one-sided)"); }
   }
   // Numbers by unit word. A number claimed by one rule is not offered to the next.
   const claimed = new Set();
@@ -900,17 +900,17 @@ async function assembleFingerprint() {
       const ndq = {}; (cr.needs_disambiguation || []).forEach(e => { if (e.surface) ndq[e.surface] = e.question; });
       for (const [sf, r] of Object.entries(cr.surfaces || {})) {
         if (!r.binding && r.count == null && ndq[sf]) { if (!qs.some(q => q.question === ndq[sf])) qs.push({ surface: sf, question: ndq[sf], candidates: [] }); continue; }
-        if (r.needs_disambiguation || (r.candidates && r.candidates.length > 1 && !r.binding)) qs.push({ surface: sf, question: r.question || (r.needs_disambiguation && r.needs_disambiguation.question) || "Which colour set is meant?", candidates: r.candidates });
+        if (r.needs_disambiguation || (r.candidates && r.candidates.length > 1 && !r.binding)) qs.push({ surface: sf, question: r.question || (r.needs_disambiguation && r.needs_disambiguation.question) || "Which color set is meant?", candidates: r.candidates });
         else if (r.binding && r.binding.length && !r.invalid) { const cb = { variable: "variables/features/color-mode", surface: folded ? (sf === "front" ? "outside" : (sf === "back" ? "inside" : sf)) : sf, value: rel(r.binding[0]) }; bindings.push(cb); if (folded) derivedSurface.add(cb); }
         else if (r.count === 0) { /* 4/0: nothing on that surface */ }
-        else if (r.invalid) skipped.push("colour " + notation + " on " + sf + ": invalid for this product");
+        else if (r.invalid) skipped.push("color " + notation + " on " + sf + ": invalid for this product");
       }
       steps.push(notation + " → color-mode per surface (resolver" + (folded ? ", front/back read as outside/inside on a folded sheet" : "") + ")");
       if (qs.length) {
-        showInline("own", "assembly stopped — the resolver needs an answer (elicitation contract: never guess a colour)", { product: product, bindings: bindings, needs_disambiguation: qs, note: "An agent puts this question to the buyer verbatim and only then fingerprints. Rephrase the prompt with the answer (e.g. 'black on the back') and run again." });
+        showInline("own", "assembly stopped — the resolver needs an answer (elicitation contract: never guess a color)", { product: product, bindings: bindings, needs_disambiguation: qs, note: "An agent puts this question to the buyer verbatim and only then fingerprints. Rephrase the prompt with the answer (e.g. 'black on the back') and run again." });
         return;
       }
-    } catch (e) { skipped.push("colour notation " + notation + ": " + e); }
+    } catch (e) { skipped.push("color notation " + notation + ": " + e); }
   }
   // SD-0104 (0.37.0): named inks — "Pantone 300 C", "PMS 485", "HKS 43 K", "RAL 5015". Each is a
   // spot-color layer in color-mode plus a spot-ink value on the same faces. A face word right
@@ -1101,7 +1101,7 @@ function storyLine(name, input, pl) {
     if (name === "ptpge_resolve_color_notation") {
       const faces = (pl && (pl.surfaces || pl.faces)) || [];
       const q = faces.filter(f => f.needs_disambiguation || f.status === "needs_disambiguation").length;
-      return "Resolved colour notation «" + (input.notation || input.query || "") + "»" + (q ? " — asks which colour on " + q + " face(s)" : (faces.length ? " → " + faces.map(f => (f.surface || f.face || "") + ": " + (lbl(f.value) || lbl(f.term) || f.color_mode || "")).join(", ") : ""));
+      return "Resolved color notation «" + (input.notation || input.query || "") + "»" + (q ? " — asks which color on " + q + " face(s)" : (faces.length ? " → " + faces.map(f => (f.surface || f.face || "") + ": " + (lbl(f.value) || lbl(f.term) || f.color_mode || "")).join(", ") : ""));
     }
     if (name === "ptpge_validate_config") {
       const nd = (pl && pl.needs_disambiguation) || [];

@@ -6,6 +6,18 @@ Model Context Protocol. Endpoint: `mcp.ptpge.org`.
 Versioning: **semver** (software). Dates reflect the project work log.
 See SD-0044 for the versioning & changelog policy.
 
+## 0.51.0 — 2026-12-06
+
+- **The Playground is open to search engines.** It is the button on ptpge.org's front page. The page no longer says
+  `noindex`, and the server leaves the `X-Robots-Tag` header off for `GET /playground`. Every other answer of the server
+  carries the header as before.
+- **The site frame of 6 December**: Adopt is a button, last in the menu; Meaning and Identity are in the footer.
+- **US spelling** in the texts a person reads (the specification's rule for English, SD-0047): the title and description
+  of `ptpge_resolve_color_notation` and of the tools that mention color, the Playground's own texts, and the README.
+  Names are unchanged: every tool, field and status. The example prompts keep «full colour»: a buyer writes it that way,
+  and it resolves.
+- The Playground's language picker shows the American flag for English.
+
 ## 0.50.0 — 2026-12-05
 
 - The registers have two steps: the rule admits an identity (`review: pending`), and the steward reviews it before it is in a

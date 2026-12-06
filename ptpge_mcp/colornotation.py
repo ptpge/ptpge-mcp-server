@@ -376,7 +376,7 @@ def resolve_many(text: str, supported: Sequence[str], channels: dict[str, int],
     surfaces = {}
     for f in faces:
         r = SurfaceResult(surface=f, count=None)
-        r.question = (f"“{pair.raw}” on a multi-page product does not say which pages carry which colours — "
+        r.question = (f"“{pair.raw}” on a multi-page product does not say which pages carry which colors — "
                       "state it per part, e.g. “cover 4/4, inside 1/1”.")
         surfaces[f] = r
     return PairResolution(pair=pair, surfaces=surfaces)

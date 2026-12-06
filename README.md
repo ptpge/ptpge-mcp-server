@@ -6,7 +6,7 @@ A read-only [Model Context Protocol](https://modelcontextprotocol.io) server tha
 The vocabulary (terms with permanent URIs, product templates, variables, schemas and registers) is
 published under CC BY 4.0 at `https://api.ptpge.org/v1/`. This server loads it, keeps it in memory,
 reloads when the dataset version changes, and offers it to agents as a small set of MCP tools:
-search a term, read a term, read a product envelope, validate a configuration, resolve a colour
+search a term, read a term, read a product envelope, validate a configuration, resolve a color
 notation, compute and expand a configuration fingerprint (`ptpge-cfs/1`), validate a document, check
 what an agent finds on a domain, and find the print shops and makers that have published under the
 specification.

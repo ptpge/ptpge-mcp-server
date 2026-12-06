@@ -449,7 +449,7 @@ TOOL_DESCRIPTORS: list[Tool] = [
             "`candidates` — never infer the answer, never fingerprint until "
             "it is resolved. SD-0083: the validator also checks completeness "
             "— a missing REQUIRED axis of the product (setup/fold, format, "
-            "page count, binding, colour on the first face, shape where shape "
+            "page count, binding, color on the first face, shape where shape "
             "is the product) returns needs_disambiguation with the envelope's "
             "candidates; a required axis with exactly one allowed value is "
             "bound for you as envelope-implied; a surface name that is not a "
@@ -466,7 +466,7 @@ TOOL_DESCRIPTORS: list[Tool] = [
             "spot-ink per spot-color layer; two spots = color-mode values "
             "[cmyk, spot-color, spot-color] + two spot-ink values. Fewer inks than "
             "layers → needs_disambiguation; the specification sets no limit on "
-            "the number of spot colours (the press does)."
+            "the number of spot colors (the press does)."
         ),
         inputSchema={
             "type": "object",
@@ -492,7 +492,7 @@ TOOL_DESCRIPTORS: list[Tool] = [
                                     "asking; 'policy-default' — a house rule supplied it. "
                                     "Never part of the fingerprint; identity is the product, "
                                     "not the conversation. Set it honestly: a vendor may "
-                                    "refuse an order whose colour was never confirmed."
+                                    "refuse an order whose color was never confirmed."
                                 ),
                             },
                         },
@@ -506,11 +506,11 @@ TOOL_DESCRIPTORS: list[Tool] = [
     ),
     Tool(
         name="ptpge_resolve_color_notation",
-        title="Resolve colour notation",
-        annotations=ToolAnnotations(title="Resolve colour notation", readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False),
+        title="Resolve color notation",
+        annotations=ToolAnnotations(title="Resolve color notation", readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False),
         description=(
-            "Resolve print colour pair notation (4/4, 4/1, 4+4) into per-surface "
-            "colour bindings for a given product. The number is a COUNT OF "
+            "Resolve print color pair notation (4/4, 4/1, 4+4) into per-surface "
+            "color bindings for a given product. The number is a COUNT OF "
             "SEPARATIONS, not a colour: it is resolved by searching the "
             "combinations this product's envelope actually supports whose "
             "colorChannelCount sums to that number. Returns one of three "
@@ -519,7 +519,7 @@ TOOL_DESCRIPTORS: list[Tool] = [
             "`invalid_for_template` when no combination is possible. "
             "IMPORTANT: when `needs_disambiguation` is returned you MUST put its "
             "`question` to the user and never infer the answer yourself. '1' is "
-            "black on some products and a named spot colour on others; guessing "
+            "black on some products and a named spot color on others; guessing "
             "gives two different products the same identity. Do not fingerprint "
             "an unresolved configuration."
         ),
@@ -1029,7 +1029,7 @@ def color_notation_payload(cache: "VocabularyCache", args: dict) -> object:
         return {"error": "not_pair_notation",
                 "notation": args.get("notation"),
                 "hint": ("Expected two counts separated by '/' or '+', e.g. '4/4', '4/1', "
-                         "'4 + 4'. A single colour (e.g. 'CMYK') is a term lookup — use "
+                         "'4 + 4'. A single color (e.g. 'CMYK') is a term lookup — use "
                          "ptpge_search_terms instead.")}
 
     payload = resolution.to_dict()
@@ -2079,10 +2079,16 @@ class CapabilityTokenMiddleware(BaseHTTPMiddleware):
 
 
 class NoIndexHeaderMiddleware(BaseHTTPMiddleware):
-    """Add X-Robots-Tag: noindex to every response (including 401s)."""
+    """Add X-Robots-Tag: noindex to every response (including 401s), except the pages named in INDEXABLE."""
+
+    # 0.51.0 (6.12.2026): the Playground is the button on ptpge.org's front page — it is open to search engines.
+    # Everything else this server answers stays out of them: tool endpoints, the check page, internal pages.
+    INDEXABLE = ("/playground",)
 
     async def dispatch(self, request: Request, call_next):
         response = await call_next(request)
+        if request.method == "GET" and request.url.path.rstrip("/") in self.INDEXABLE and response.status_code == 200:
+            return response
         response.headers.setdefault("X-Robots-Tag", "noindex, nofollow")
         return response
 
