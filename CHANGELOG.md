@@ -6,6 +6,11 @@ Model Context Protocol. Endpoint: `mcp.ptpge.org`.
 Versioning: **semver** (software). Dates reflect the project work log.
 See SD-0044 for the versioning & changelog policy.
 
+## 0.52.1 — 2026-12-14
+
+- The site frame of 14 December: the footer link to ptpge.org/contribute reads «Contribute», since the page is now for
+  terms, templates, formats and corrections alike.
+
 ## 0.52.0 — 2026-12-14
 
 - **`GET /models.json`: do the models this server asks for still answer?** A provider retires a model by name, and a retired
