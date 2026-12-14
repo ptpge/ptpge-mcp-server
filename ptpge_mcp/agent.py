@@ -37,6 +37,8 @@ from pathlib import Path
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
+from . import modelcheck as _models
+
 AGENT_MARKER = "PTPGE-PLAYGROUND-AGENT/1"
 _DEFAULT_ORIGINS = ["https://mcp.ptpge.org", "https://open.mcp.ptpge.org", "https://ptpge.org",
                     "https://trykkverk.no", "http://localhost:8765", "http://127.0.0.1:8765"]
@@ -47,7 +49,7 @@ def cfg() -> dict:
     extra = [o.strip() for o in os.environ.get("PTPGE_AGENT_ORIGINS", "").split(",") if o.strip()]
     return {
         "key": os.environ.get("ANTHROPIC_API_KEY", "").strip(),
-        "model": os.environ.get("PTPGE_AGENT_MODEL", "claude-sonnet-5").strip(),
+        "model": _models.model("agent"),
         "enabled": os.environ.get("PTPGE_AGENT_ENABLED", "1").strip() != "0",
         "per_ip": int(os.environ.get("PTPGE_AGENT_PER_IP", "5") or 5),
         "global": int(os.environ.get("PTPGE_AGENT_GLOBAL", "300") or 300),

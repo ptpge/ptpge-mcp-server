@@ -153,6 +153,7 @@ from . import fingermark as _fm
 from . import colornotation, spotink
 from . import learning
 from . import agent as _agent
+from . import modelcheck as _models
 from .data import VocabularyCache
 from .fingerprint import canonical_string as _cfs_canonical, fingerprint as _cfs_fingerprint, short as _cfs_short
 from .cfs_resolution import resolve as _cfs_resolve, entailed_substrate_type as _cfs_entailed_type
@@ -2156,7 +2157,7 @@ def make_vision_endpoint():
             "Ignore prices, delivery dates and reviews."
         )
         payload = {
-            "model": os.getenv("PTPGE_VISION_MODEL", "claude-haiku-5-5"),
+            "model": _models.model("vision"),
             "max_tokens": 1500,
             "system": system,
             "messages": [{"role": "user", "content": [
@@ -2579,7 +2580,7 @@ def build_app() -> Starlette:
             "confident what it means in printing, say so plainly instead of "
             "guessing. No preamble, no quotes."
         )
-        payload = {"model": os.getenv("PTPGE_VISION_MODEL", "claude-haiku-5-5"),
+        payload = {"model": _models.model("vision"),
                    "max_tokens": 80,
                    "messages": [{"role": "user", "content": prompt}]}
         try:
@@ -2617,6 +2618,10 @@ def build_app() -> Starlette:
             return JSONResponse({"status": "ok", "data_version": v, "server_version": __version__})
         except Exception as exc:
             return JSONResponse({"status": "error", "error": str(exc)}, status_code=503)
+
+    async def models_json(_request: Request) -> JSONResponse:
+        """GET /models.json — do the models this server asks for still answer? (modelcheck.py; read by the weekly re-check)"""
+        return JSONResponse(await _models.report(), headers={"Cache-Control": "no-store", "Access-Control-Allow-Origin": "*"})
 
     async def root(_request: Request) -> JSONResponse:
         """Service banner for the base URL.
@@ -2741,7 +2746,7 @@ def build_app() -> Starlette:
             "language (Norwegian Bokmål or English)."
         )
         payload = {
-            "model": os.getenv("PTPGE_CHAT_MODEL", "claude-opus-4-8"),
+            "model": _models.model("chat"),
             "max_tokens": 800,
             "system": system,
             "messages": [{"role": "user",
@@ -2826,6 +2831,7 @@ def build_app() -> Starlette:
             Route("/learning/gloss", endpoint=learning_gloss, methods=["POST"]),
             Route("/chat", endpoint=chat, methods=["POST", "OPTIONS"]),
             Route("/vision", endpoint=vision, methods=["POST", "OPTIONS"]),
+            Route("/models.json", endpoint=models_json, methods=["GET"]),
             Route("/health", endpoint=health, methods=["GET"]),
             Route("/healthz", endpoint=health, methods=["GET"]),  # standard alias (matches the commercial side)
             # Streamable HTTP (recommended). GET/DELETE answered with 405

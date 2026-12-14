@@ -6,6 +6,17 @@ Model Context Protocol. Endpoint: `mcp.ptpge.org`.
 Versioning: **semver** (software). Dates reflect the project work log.
 See SD-0044 for the versioning & changelog policy.
 
+## 0.52.0 — 2026-12-14
+
+- **`GET /models.json`: do the models this server asks for still answer?** A provider retires a model by name, and a retired
+  model answers with an error. The address asks each model the server uses one short question and says which answer:
+  `ok`, `gone` (the provider does not know the name) or `unchecked` (the key was refused, or the provider was busy or out
+  of reach, so nothing is known). A complete answer is kept for twenty hours, so the address is open and asking it again
+  does not call the provider again. The weekly register re-check on ptpge.org reads it and names a model that is gone in
+  its e-mail.
+- The model names are in one file, `modelcheck.py`: `PTPGE_CHAT_MODEL`, `PTPGE_VISION_MODEL` and `PTPGE_AGENT_MODEL` with
+  their defaults. A setting on the server still wins.
+
 ## 0.51.1 — 2026-12-14
 
 - **Model names.** The question endpoint asked for `claude-opus-4-20250514`, which Anthropic retired on 15 June 2026, so it
