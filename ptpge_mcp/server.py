@@ -2111,7 +2111,7 @@ def make_vision_endpoint():
         Cost control: this route is on the token middleware's STRICT list —
         a valid personal capability token is always required, so every call
         is attributable and revocable. Requires ANTHROPIC_API_KEY; model via
-        PTPGE_VISION_MODEL (default claude-haiku-4-5).
+        PTPGE_VISION_MODEL (default claude-haiku-5-5).
         """
         cors = _chat_cors_headers()
         cors["Access-Control-Allow-Headers"] = "content-type, x-ptpge-token, x-ptpge-chat-token"
@@ -2156,7 +2156,7 @@ def make_vision_endpoint():
             "Ignore prices, delivery dates and reviews."
         )
         payload = {
-            "model": os.getenv("PTPGE_VISION_MODEL", "claude-haiku-4-5"),
+            "model": os.getenv("PTPGE_VISION_MODEL", "claude-haiku-5-5"),
             "max_tokens": 1500,
             "system": system,
             "messages": [{"role": "user", "content": [
@@ -2579,7 +2579,7 @@ def build_app() -> Starlette:
             "confident what it means in printing, say so plainly instead of "
             "guessing. No preamble, no quotes."
         )
-        payload = {"model": os.getenv("PTPGE_VISION_MODEL", "claude-haiku-4-5"),
+        payload = {"model": os.getenv("PTPGE_VISION_MODEL", "claude-haiku-5-5"),
                    "max_tokens": 80,
                    "messages": [{"role": "user", "content": prompt}]}
         try:
@@ -2741,7 +2741,7 @@ def build_app() -> Starlette:
             "language (Norwegian Bokmål or English)."
         )
         payload = {
-            "model": os.getenv("PTPGE_CHAT_MODEL", "claude-opus-4-20250514"),
+            "model": os.getenv("PTPGE_CHAT_MODEL", "claude-opus-4-8"),
             "max_tokens": 800,
             "system": system,
             "messages": [{"role": "user",

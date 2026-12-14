@@ -6,6 +6,14 @@ Model Context Protocol. Endpoint: `mcp.ptpge.org`.
 Versioning: **semver** (software). Dates reflect the project work log.
 See SD-0044 for the versioning & changelog policy.
 
+## 0.51.1 — 2026-12-14
+
+- **Model names.** The question endpoint asked for `claude-opus-4-20250514`, which Anthropic retired on 15 June 2026, so it
+  answered with an upstream error unless `PTPGE_CHAT_MODEL` was set on the server. The default is now `claude-opus-4-8`, the
+  replacement Anthropic names. The default of `PTPGE_VISION_MODEL` (reading a screenshot, and the one-line reading of an
+  unresolved phrase) moves from `claude-haiku-4-5` to `claude-haiku-5-5` before the older model gets an end date. Both can
+  still be set on the server. No tool, field or answer has changed.
+
 ## 0.51.0 — 2026-12-06
 
 - **The Playground is open to search engines.** It is the button on ptpge.org's front page. The page no longer says
