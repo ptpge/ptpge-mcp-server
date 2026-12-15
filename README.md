@@ -1,7 +1,9 @@
 # PTPGE MCP Server
 
-A read-only [Model Context Protocol](https://modelcontextprotocol.io) server that exposes the
-[PTPGE specification](https://ptpge.org) — the open specification of print — to AI agents.
+A [Model Context Protocol](https://modelcontextprotocol.io) server that exposes the
+[PTPGE specification](https://ptpge.org) — the open specification of print — to AI agents. Twelve of its
+thirteen tools only read. One, `ptpge_fingerprint`, also registers the fingerprint it computes in the public
+register.
 
 The vocabulary (terms with permanent URIs, product templates, variables, schemas and registers) is
 published under CC BY 4.0 at `https://api.ptpge.org/v1/`. This server loads it, keeps it in memory,
@@ -32,9 +34,9 @@ Then ask, in any language: «What is a roll fold?» or «Fingerprint an A4 tri-f
 | `ptpge_get_product_envelope` | For a product template: which variables apply, which are required for an identity, which values are allowed. |
 | `ptpge_validate_config` | Check a configuration (bindings on vocabulary URIs) against its envelope: membership, cardinality, scope, numeric bands, cross-variable rules. |
 | `ptpge_resolve_color_notation` | `4/4`, `4/1`, `1/0` … → ink counts per face in vocabulary terms. |
-| `ptpge_fingerprint` | Canonicalise a validated configuration and compute its `ptpge-cfs/1` fingerprint (spec and offer). |
+| `ptpge_fingerprint` | Canonicalise a validated configuration and compute its `ptpge-cfs/1` fingerprint in two profiles, spec and request (an offer is a request plus a vendor). Side effect: the spec fingerprint is registered in the public register at `ptpge.org/f/`; no personal data, and it cannot be undone. |
 | `ptpge_expand_fingerprint` | A fingerprint back to its configuration, from the register at `ptpge.org/f/`. |
-| `ptpge_validate_document` | Validate one document — vendor declaration, supplier catalogue, request, quote or UCP manifest — against its published JSON Schema and the vocabulary; for requests and quotes the fingerprints are recomputed and must match. |
+| `ptpge_validate_document` | Validate one document — vendor declaration, supplier catalogue, organization document, request, quote, order, order status or UCP manifest — against its published JSON Schema and the vocabulary; for requests, quotes and orders the fingerprints are recomputed and must match. Nothing is fetched and nothing is stored. |
 | `ptpge_check_domain` | What does an agent find on this domain? Fetches the UCP manifest, the vendor declaration, the register identity and (for makers) the supplier catalogue, and validates each. Returns a verdict with what is missing. |
 | `ptpge_find_vendors` | Who can make this? Reads the vendor register and each claimed print shop's own declaration, and filters by country, product template, printing technology, certification or substrate. Never ranked, never priced. |
 | `ptpge_find_suppliers` | Makers in the supplier register — press and equipment builders, paper mills — with what each makes and, where claimed, its own catalogue. |
@@ -91,10 +93,17 @@ ptpge_mcp/
 ├── completeness.py     # required variables / unspecified axes
 ├── colornotation.py    # 4/4-style notation → terms
 ├── semantic.py         # embedding search (term_embeddings.npz)
+├── inflect.py          # number-tolerant matching (singular / plural)
+├── spotink.py          # named spot inks
 ├── registerclient.py   # ptpge.org/f/ register client
+├── live_register.py    # register entries admitted since the last build
 ├── check.py, checkpage.py   # domain check (manifest, declaration, identity, catalogue)
 ├── find.py             # find vendors / suppliers from the registers and their own documents
-├── playground.py, learningpage.py, missreport.py
+├── coverage.py, production.py, relations.py   # what a declaration says: what a shop accepts, where it is made, who confirms whom
+├── artwork.py, artworkpage.py   # a print PDF as a source of bindings
+├── playground.py, agent.py   # the Playground and its model proxy
+├── modelcheck.py       # the models the server asks for, and whether they still answer (/models.json)
+├── learning.py, learningpage.py, missreport.py   # what requests could not resolve
 └── _frame.py           # ptpge.org site frame (generated; do not edit)
 tests/
 passenger_wsgi.py       # cPanel/Passenger entry point for the hosted instance
@@ -105,12 +114,15 @@ CHANGELOG.md            # semver; one entry per release
 ## Versioning
 
 Semver for the server; the dataset has its own date version (`ptpge_get_version`). The fingerprint
-algorithm is a separate contract, `ptpge-cfs/1`, and does not change with server releases.
+algorithm is a separate contract, `ptpge-cfs/1`, and does not change with server releases. The hosted server
+runs `main`: the version it runs is the one `ptpge_get_version` returns, and `CHANGELOG.md` has one entry per
+version.
 
 ## Licence
 
 Code: [Apache License 2.0](LICENSE). Vocabulary and data: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
-held by PTPGE, a non-profit association (being formed). See [ptpge.org/governance](https://ptpge.org/governance/).
+held by PTPGE Association, a non-profit association founded in Sweden on 7 December 2026. See
+[ptpge.org/governance](https://ptpge.org/governance/).
 
 ## Registry
 

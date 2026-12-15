@@ -6,6 +6,15 @@ Model Context Protocol. Endpoint: `mcp.ptpge.org`.
 Versioning: **semver** (software). Dates reflect the project work log.
 See SD-0044 for the versioning & changelog policy.
 
+## 0.52.3 — 2026-12-15
+
+- Texts only; no tool changes its behaviour. README and `server.json`: the specification is held by PTPGE Association,
+  founded in Sweden on 7 December 2026 (they said «being formed»). The README no longer calls the whole server
+  read-only: `ptpge_fingerprint` registers the spec fingerprint, as its own description has said since 0.40.1. The
+  fingerprint's two profiles are spec and request (the README said «spec and offer»); `ptpge_validate_document` lists
+  all eight documents; the layout lists the modules added since 0.40.
+- The discovery document said «10 of 11» tools are read-only. There are thirteen tools, and twelve only read.
+
 ## 0.52.2 — 2026-12-14
 
 - Portuguese is Brazilian Portuguese: the language pickers of the Playground and of the site frame show the Brazilian flag.

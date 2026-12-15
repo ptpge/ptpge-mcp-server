@@ -8,7 +8,7 @@
     "url": "https://github.com/ptpge/ptpge-mcp-server",
     "source": "github"
   },
-  "version": "0.52.2",
+  "version": "0.52.3",
   "remotes": [
     {
       "type": "streamable-http",
@@ -21,7 +21,7 @@
         "specification": "https://ptpge.org",
         "api": "https://api.ptpge.org/v1/",
         "licence": "Code Apache-2.0 · data CC BY 4.0",
-        "holder": "PTPGE, a non-profit association (being formed)"
+        "holder": "PTPGE Association, a non-profit association founded in Sweden on 7 December 2026"
       }
     }
   }
