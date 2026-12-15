@@ -131,7 +131,7 @@ class Config:
 
     # v0.8.0: shared htpasswd file (path 4) — PTPGE_MCP_HTPASSWD points at
     # the register-provisioned Apache htpasswd that also guards
-    # gutenlex.org/preview and api.ptpge.org /v1. Every beta user's
+    # the preview and api.ptpge.org /v1. Every beta user's
     # personal username/password then works here too ("one login, three
     # doors" per the welcome email). Checked AFTER the env pairs, so the
     # internal pair keeps working. mtime-cached; register changes apply

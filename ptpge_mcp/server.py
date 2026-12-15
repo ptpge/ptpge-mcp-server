@@ -218,7 +218,7 @@ class BasicAuthMiddleware(BaseHTTPMiddleware):
             token = base64.b64encode(f"{username}:{password}".encode("utf-8")).decode("ascii")
             self._expected_tokens.append(f"Basic {token}")
         # v0.8.0: shared htpasswd file (register-provisioned per-user
-        # credentials — same file as gutenlex.org/preview and api /v1).
+        # credentials — the same file as the other beta gates).
         # Checked after the env pairs in dispatch().
         self._htpasswd = HtpasswdVerifier(htpasswd_file) if htpasswd_file else None
         # Auth is on if EITHER source is configured; if both collapse to
@@ -2283,10 +2283,13 @@ def build_app() -> Starlette:
         return _reg_domains["domains"]
 
     def _shop_origin(origin: str) -> bool:
-        """0.41.2 (2.11): every GutenLex-hosted storefront (*.gutenlex.store) may call /artwork and the JSON tools
-        from the buyer's browser — IT Grafisk's /mapping/ failed on CORS without being listed.
-        0.41.6 (4.11): so may a storefront on a registered vendor's own domain or a subdomain of it."""
-        if re.fullmatch(r"https://[a-z0-9-]+\.gutenlex\.store", origin or ""):
+        """0.41.2 (2.11): a hosted storefront may call /artwork and the JSON tools from the buyer's browser — a shop's
+        /mapping/ failed on CORS without being listed. 0.41.6 (4.11): so may a storefront on a registered vendor's own
+        domain or a subdomain of it. 0.53.0: which hosting domains count is set on the server (PTPGE_PAGE_ORIGIN_SUFFIXES),
+        not named here."""
+        from .agent import page_origins as _page_origins
+        mo = re.fullmatch(r"https://([a-z0-9-]+)(\.[a-z0-9.-]+)", (origin or "").lower())
+        if mo and mo.group(2) in _page_origins()[1]:
             return True
         m = re.fullmatch(r"https://([a-z0-9.-]+)", (origin or "").lower())
         if not m:
@@ -2379,7 +2382,8 @@ def build_app() -> Starlette:
         except Exception:
             return JSONResponse({"error": "unavailable", "note": "artwork reader not installed on this server (pikepdf)"}, status_code=503)
         origin = request.headers.get("origin", "")
-        allowed = _agent_cfg()["origins"] + ["https://gutenlex.com", "https://www.gutenlex.com"]
+        from .agent import page_origins as _page_origins
+        allowed = _agent_cfg()["origins"] + _page_origins()[0]
         cors = {"Access-Control-Allow-Origin": origin if (origin in allowed or _shop_origin(origin)) else allowed[0],
                 "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Vary": "Origin"}
         if request.method == "OPTIONS":
@@ -2400,10 +2404,11 @@ def build_app() -> Starlette:
         return JSONResponse(rep, status_code=200 if "error" not in rep else 422, headers={**cors, "Cache-Control": "no-store"})
 
     def _json_cors(request: Request) -> dict:
-        """CORS for the JSON wrappers below: the playground hosts, ptpge.org and gutenlex.com may call them from a page."""
-        from .agent import cfg as _agent_cfg
+        """CORS for the JSON wrappers below: the playground hosts, ptpge.org and the origins set on the server
+        (PTPGE_PAGE_ORIGINS) may call them from a page."""
+        from .agent import cfg as _agent_cfg, page_origins as _page_origins
         origin = request.headers.get("origin", "")
-        allowed = _agent_cfg()["origins"] + ["https://gutenlex.com", "https://www.gutenlex.com"]
+        allowed = _agent_cfg()["origins"] + _page_origins()[0]
         return {"Access-Control-Allow-Origin": origin if (origin in allowed or _shop_origin(origin)) else allowed[0],
                 "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type",
                 "Vary": "Origin", "Cache-Control": "no-store"}

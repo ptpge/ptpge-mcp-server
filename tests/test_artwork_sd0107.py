@@ -80,18 +80,19 @@ def test_not_a_pdf():
     assert A.read_pdf(b"hello", None)["error"] == "not_a_pdf"
 
 
-def test_artwork_endpoint_roundtrip():
+def test_artwork_endpoint_roundtrip(monkeypatch):
     """POST /artwork with the PDF as body → reading; GET /playground/pdf serves the hidden page."""
+    monkeypatch.setenv("PTPGE_PAGE_ORIGINS", "https://shop.example")     # 0.53.0: other sites are named on the server, not in the code
     from starlette.testclient import TestClient
     from ptpge_mcp.server import build_app
     app = build_app()
     c = TestClient(app)
     data = _pdf(1, spot="PANTONE 485 C")
-    r = c.post("/artwork", content=data, headers={"Content-Type": "application/pdf", "Origin": "https://gutenlex.com"})
+    r = c.post("/artwork", content=data, headers={"Content-Type": "application/pdf", "Origin": "https://shop.example"})
     assert r.status_code == 200, r.text[:300]
     j = r.json()
     assert j["artwork"]["pages"] == 1 and any(b["variable"] == A.INK_VAR for b in j["bindings"])
-    assert r.headers.get("access-control-allow-origin") == "https://gutenlex.com" and r.headers.get("cache-control") == "no-store"
+    assert r.headers.get("access-control-allow-origin") == "https://shop.example" and r.headers.get("cache-control") == "no-store"
     assert c.post("/artwork", content=b"nope", headers={"Content-Type": "application/pdf"}).status_code == 400
     p = c.get("/playground/pdf")
     assert p.status_code == 200 and "Drop your PDF" in p.text and 'noindex' in p.text

@@ -6,6 +6,17 @@ Model Context Protocol. Endpoint: `mcp.ptpge.org`.
 Versioning: **semver** (software). Dates reflect the project work log.
 See SD-0044 for the versioning & changelog policy.
 
+## 0.53.0 — 2026-12-15
+
+- The code names no implementation. Which other sites may call `/artwork` and the JSON wrappers (`/validate`,
+  `/fingerprint`) from a page was written into the server: two origins and one hosting domain of an implementer. It is
+  now set where the server runs, with `PTPGE_PAGE_ORIGINS` (exact origins) and `PTPGE_PAGE_ORIGIN_SUFFIXES` (one label
+  under a hosting domain). With neither set, only the Playground's own hosts, ptpge.org and the domains in the vendor
+  register are allowed, as before for those. **A server that served such sites must set the two variables before it
+  takes this version.**
+- The identity stamp's `aria-label` reads «PTPGE identity stamp». Comments that named an implementer's sites are rewritten.
+- A test fails if the name of an implementation appears in the package.
+
 ## 0.52.3 — 2026-12-15
 
 - Texts only; no tool changes its behaviour. README and `server.json`: the specification is held by PTPGE Association,

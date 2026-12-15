@@ -1,7 +1,7 @@
 """Sponsored Playground runs — the model proxy, on the PTPGE server (0.34.0).
 
-Until 0.33 the Playground's «Sponsored run» went through engine.gutenlex.com.
-PTPGE is the specification and must not depend on an implementer's service,
+Until 0.33 the Playground's «Sponsored run» went through an implementer's service.
+PTPGE is the specification and must not depend on one,
 so the proxy now lives here. The key never leaves this server; prompts are not
 logged, only counts.
 
@@ -28,6 +28,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import threading
 import urllib.error
 import urllib.request
@@ -43,6 +44,19 @@ AGENT_MARKER = "PTPGE-PLAYGROUND-AGENT/1"
 _DEFAULT_ORIGINS = ["https://mcp.ptpge.org", "https://open.mcp.ptpge.org", "https://ptpge.org",
                     "https://trykkverk.no", "http://localhost:8765", "http://127.0.0.1:8765"]
 _lock = threading.Lock()
+
+
+def page_origins() -> tuple[list[str], list[str]]:
+    """0.53.0: other sites whose pages may call /artwork and the JSON wrappers from a browser, beside the Playground's
+    own hosts and the domains in the vendor register. Set on the server, never in the code: the specification's server
+    names no implementation.
+      PTPGE_PAGE_ORIGINS          exact origins, comma-separated      (https://shop.example,https://www.shop.example)
+      PTPGE_PAGE_ORIGIN_SUFFIXES  host suffixes, comma-separated      (.stores.example → https://<name>.stores.example)
+    This gives a page the right to call the read-only wrappers; it does not give it sponsored runs (PTPGE_AGENT_ORIGINS)."""
+    exact = [o.strip().rstrip("/") for o in os.environ.get("PTPGE_PAGE_ORIGINS", "").split(",") if o.strip().startswith("https://")]
+    suffixes = [x.strip().lower() for x in os.environ.get("PTPGE_PAGE_ORIGIN_SUFFIXES", "").split(",")
+                if re.fullmatch(r"\.[a-z0-9-]+(\.[a-z0-9-]+)+", x.strip().lower())]
+    return list(dict.fromkeys(exact)), list(dict.fromkeys(suffixes))
 
 
 def cfg() -> dict:

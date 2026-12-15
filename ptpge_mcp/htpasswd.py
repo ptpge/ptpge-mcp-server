@@ -2,7 +2,7 @@
 
 The register app provisions ONE gate entry per beta user in the shared
 Apache htpasswd file (APR1-MD5 — see register-server gates.py). The same
-file guards gutenlex.org/preview and api.ptpge.org /v1. Pointing
+file guards the preview and api.ptpge.org /v1. Pointing
 PTPGE_MCP_HTPASSWD at that file makes the welcome email's promise true:
 the same personal username/password opens preview, the API *and* this
 MCP server. Env-pair credentials (PTPGE_MCP_*_AUTH_USER/_PASS) keep

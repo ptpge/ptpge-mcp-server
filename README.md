@@ -78,6 +78,8 @@ pytest -q
 | `PTPGE_MCP_AUTH_USERS` | — | Optional Basic Auth on the server, comma-separated `user:pass` pairs. Leave unset for an open server. |
 | `PTPGE_MCP_HTPASSWD` | — | Optional path to an Apache htpasswd file used instead of the variable above |
 | `PTPGE_MCP_TOKENS` / `_TOKENS_FILE` | — | Optional per-recipient tokens (`?t=`), same purpose |
+| `PTPGE_PAGE_ORIGINS` | — | Other sites whose pages may call `/artwork`, `/validate` and `/fingerprint` from a browser: exact origins, comma-separated |
+| `PTPGE_PAGE_ORIGIN_SUFFIXES` | — | The same for a hosting domain: `.stores.example` allows `https://<name>.stores.example` |
 
 The public server at `mcp.ptpge.org` runs with none of the auth variables set.
 

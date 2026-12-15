@@ -641,7 +641,7 @@ def check_domain(domain: str, cache=None, document: str | None = None) -> dict:
                     s3.errors.append(f"{ident}: register entry points at {reg_domain}, not {host}")
                     continue
                 if reg_domain and reg_domain != host and _reg_doc_host == host:
-                    s3.warnings.append(f"the register names {reg_domain}; this document is the hosted copy the register points at ({host})")   # 4.11: a GutenLex-hosted storefront before the shop's own domain
+                    s3.warnings.append(f"the register names {reg_domain}; this document is the hosted copy the register points at ({host})")   # 4.11: a hosted storefront before the shop's own domain
                 _pending = entry.get("review") == "pending"       # 0.50.0: admitted by rule, the steward has not reviewed it yet
                 details.append(f"{register}/{ident.rsplit('/', 1)[-1]} found" + (f", points at {host}" if reg_domain else "")
                                + (" — admitted by rule, the steward's review is pending and it is not in a published release yet" if _pending else ""))

@@ -198,7 +198,7 @@ def stamp_svg(register_line: str, ident: str, qr_url: str, px: int = 360,
     mono = 'font-family="ui-monospace, Menlo, Consolas, monospace"'
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{px}" height="{int(px * 1.24)}" '
-        f'viewBox="0 0 100 124" role="img" aria-label="GutenLex identity stamp {ident}">'
+        f'viewBox="0 0 100 124" role="img" aria-label="PTPGE identity stamp {ident}">'
         f'<svg x="0" y="0" width="100" height="100" viewBox="{mvb.group(1)}" '
         f'shape-rendering="crispEdges">{body}</svg>'
         f'<text x="50" y="109" text-anchor="middle" {mono} font-size="6.2" '

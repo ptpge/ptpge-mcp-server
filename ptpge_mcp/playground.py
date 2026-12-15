@@ -1676,7 +1676,7 @@ const CONV_FLAGS = {en:"🇺🇸",de:"🇩🇪",nb:"🇳🇴",nl:"🇳🇱",sv:"
 document.getElementById("conv-btns").innerHTML = CONV.map((L, i) =>
   '<button onclick="convRun(' + i + ')"><span class="fl">' + (CONV_FLAGS[L.code] || "") + '</span>' + L.label + '</button>').join("");
 
-// ————— v2: 13-language UI (same set as gutenlex.org) —————
+// ————— v2: 13-language UI —————
 const LANG_NAMES = [["en","English","🇺🇸"],["de","Deutsch","🇩🇪"],["nb","Norsk","🇳🇴"],["nl","Nederlands","🇳🇱"],
   ["sv","Svenska","🇸🇪"],["da","Dansk","🇩🇰"],["fi","Suomi","🇫🇮"],["is","Íslenska","🇮🇸"],["fr","Français","🇫🇷"],
   ["pl","Polski","🇵🇱"],["es","Español","🇪🇸"],["ja","日本語","🇯🇵"],["zh","中文","🇨🇳"],["pt","Português","🇧🇷"],["hi","हिन्दी","🇮🇳"]];
