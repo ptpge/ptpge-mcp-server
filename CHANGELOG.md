@@ -6,6 +6,13 @@ Model Context Protocol. Endpoint: `mcp.ptpge.org`.
 Versioning: **semver** (software). Dates reflect the project work log.
 See SD-0044 for the versioning & changelog policy.
 
+## 0.53.1 — 2026-12-16
+
+- A document that fails a choice between forms now says why. The check and `ptpge_validate_document` answered «… is not
+  valid under any of the given schemas» and nothing more. They now say, for each allowed form, why the value is not that
+  form: a substrate written as `{"term": …}` reads «form 1: not of type string | form 2: 'supplier' is a required
+  property». Reported by a print shop that built its declaration with its own tool. Other messages are unchanged.
+
 ## 0.53.0 — 2026-12-15
 
 - The code names no implementation. Which other sites may call `/artwork` and the JSON wrappers (`/validate`,

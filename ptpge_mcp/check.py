@@ -155,6 +155,30 @@ def _registry(client: httpx.Client):
     return reg
 
 
+def _shape_message(e) -> str:
+    """One line a person can act on. jsonschema says «… is not valid under any of the given schemas» for oneOf/anyOf and
+    stops there; the reason sits in e.context. Say, per allowed form, why the value is not that form (16.12.2026: a shop
+    wrapped a substrate term in an object and could not tell from the message what was expected)."""
+    if e.validator in ("oneOf", "anyOf") and e.context:
+        forms: dict = {}
+        for sub in e.context:
+            path = list(sub.relative_schema_path)
+            idx = path[0] if path and isinstance(path[0], int) else 0
+            if sub.validator == "type":
+                want = sub.validator_value
+                msg = "not of type " + (" or ".join(want) if isinstance(want, list) else str(want))
+            else:
+                msg = sub.message
+                if len(msg) > 110:
+                    msg = msg[:107] + "…"
+            forms.setdefault(idx, [])
+            if len(forms[idx]) < 2 and msg not in forms[idx]:
+                forms[idx].append(msg)
+        parts = [f"form {i + 1}: " + "; ".join(m) for i, m in sorted(forms.items())]
+        return ("matches none of the allowed forms (" + " | ".join(parts) + ")")[:400]
+    return e.message[:200]
+
+
 def shape_errors(client: httpx.Client, key: str, doc: Any) -> list[str]:
     """Validate ``doc`` against the published schema ``key``; return error strings ($.path: message)."""
     import jsonschema  # type: ignore
@@ -163,7 +187,7 @@ def shape_errors(client: httpx.Client, key: str, doc: Any) -> list[str]:
     out = []
     for e in sorted(v.iter_errors(doc), key=lambda e: list(e.absolute_path)):
         where = "$" + "".join(f"[{p}]" if isinstance(p, int) else f".{p}" for p in e.absolute_path)
-        out.append(f"{where}: {e.message[:200]}")
+        out.append(f"{where}: {_shape_message(e)}")
     return out
 
 
