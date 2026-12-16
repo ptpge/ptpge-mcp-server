@@ -10,6 +10,9 @@ See SD-0044 for the versioning & changelog policy.
 
 - Site frame: the footer of the Playground, the check page and the artwork page links to the decisions register at
   `ptpge.org/decisions/`, as the footer of ptpge.org does. Deploy after the site, or the link answers 404.
+- Protocol revision **2025-11-25** is now among the revisions the server answers with. It was missing from the list, so a
+  client that asked for it was answered with 2026-07-28. The four other revisions are answered as before. Nothing in
+  what the server sends has changed: authorization, elicitation, sampling and tasks are not offered here.
 
 ## 0.53.1 — 2026-12-16
 

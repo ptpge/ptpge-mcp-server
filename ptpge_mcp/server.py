@@ -1800,7 +1800,11 @@ def tool_payload(cache: "VocabularyCache", name: str, args: dict) -> object:
 # Protocol revisions we know how to speak. We echo the client's requested
 # version when we recognise it; otherwise we answer with our latest, per the
 # MCP version-negotiation rules.
-SUPPORTED_PROTOCOL_VERSIONS = ("2024-11-05", "2025-03-26", "2025-06-18", "2026-07-28")
+# 0.53.2: 2025-11-25 added. It was missing, so a client that asked for it was answered with 2026-07-28 and could
+# only go on if it knew that revision too. Read against the 2025-11-25 changelog: authorization, elicitation, sampling
+# and tasks are not offered here; icons and Implementation.description are optional; tool names fit SEP-986; the tool
+# input schemas are plain JSON Schema (2020-12 is the default dialect). Nothing this server sends changes.
+SUPPORTED_PROTOCOL_VERSIONS = ("2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25", "2026-07-28")
 LATEST_PROTOCOL_VERSION = SUPPORTED_PROTOCOL_VERSIONS[-1]
 # 2026-07-28 (SEP-2575): protokollen er stateless, initialize-håndtrykket er
 # borte i moderne æra, og server/discover er OBLIGATORISK. Vi er dual-era:
