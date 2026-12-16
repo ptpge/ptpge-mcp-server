@@ -6,6 +6,11 @@ Model Context Protocol. Endpoint: `mcp.ptpge.org`.
 Versioning: **semver** (software). Dates reflect the project work log.
 See SD-0044 for the versioning & changelog policy.
 
+## 0.53.2 — 2026-12-16
+
+- Site frame: the footer of the Playground, the check page and the artwork page links to the decisions register at
+  `ptpge.org/decisions/`, as the footer of ptpge.org does. Deploy after the site, or the link answers 404.
+
 ## 0.53.1 — 2026-12-16
 
 - A document that fails a choice between forms now says why. The check and `ptpge_validate_document` answered «… is not
