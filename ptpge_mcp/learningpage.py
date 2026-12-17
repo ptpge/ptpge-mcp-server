@@ -66,7 +66,7 @@ td.lg{width:96px}
  letter-spacing:.04em;padding:6px 11px;border-radius:999px;cursor:pointer;white-space:nowrap}
 .btn:hover{border-color:var(--miss);color:var(--miss)}
 .btn.undo:hover{border-color:var(--ok);color:var(--ok)}
-td.act{width:110px;text-align:right}
+td.act{width:210px;text-align:right;white-space:nowrap}
 details.ign{margin-top:34px}
 details.ign summary{cursor:pointer;font-size:13.5px;color:var(--mut)}
 details.ign summary b{color:var(--ink)}
@@ -148,7 +148,12 @@ def _rows(rows: list[dict], kind: str, curatable: bool = False, settled=None) ->
                      if r.get("got") else "nothing found")
         act = ""
         if curatable and kind in ("miss", "weak"):
-            act = (f'<td class="act"><button class="btn" '
+            # two ways off the list, and they mean different things: the cause is fixed, or the word is
+            # outside what the specification covers
+            act = (f'<td class="act"><button class="btn undo" title="The cause is fixed: remove the row. '
+                   f'It comes back from zero if it fails again." '
+                   f'onclick="curate(this,\'{esc(r.get("key"))}\',0,1)">Solved</button> '
+                   f'<button class="btn" title="Outside the specification: set aside, still counted." '
                    f'onclick="curate(this,\'{esc(r.get("key"))}\')">Out of scope</button></td>')
         elif curatable and kind == "ignored":
             act = (f'<td class="act"><button class="btn undo" '
@@ -291,14 +296,14 @@ async function gloss(btn, phrase) {
   el.textContent = d.gloss || "";
   btn.replaceWith(el);
 }
-async function curate(btn, phrase, undo) {
+async function curate(btn, phrase, undo, solved) {
   const h = headers();
   if (!h) return;
   btn.disabled = true; btn.textContent = "…";
   const r = await fetch("/learning/curate", {
     method: "POST",
     headers: h,
-    body: JSON.stringify({ phrase: phrase, undo: undo ? 1 : 0 })
+    body: JSON.stringify({ phrase: phrase, undo: undo ? 1 : 0, solved: solved ? 1 : 0 })
   });
   if (r.status === 401) {
     localStorage.removeItem(KEY);

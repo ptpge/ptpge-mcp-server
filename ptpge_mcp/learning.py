@@ -228,6 +228,28 @@ def ignore(phrase: str, reason: str = "out of scope") -> bool:
     return True
 
 
+def solve(phrase: str) -> bool:
+    """Take a phrase off the list because its cause is fixed (0.53.7).
+
+    Not the same as `ignore`: nothing is set aside and nothing keeps counting. The row and its count are
+    gone. If the phrase fails again it comes back from zero — which is how one sees that the fix did not hold.
+    """
+    p = _safe(phrase)
+    if p is None:
+        return False
+    with _lock:
+        gone = False
+        for bucket in ("misses", "weak"):
+            gone = (_state[bucket].pop(p, None) is not None) or gone
+            _delta[bucket].pop(p, None)
+            _meta[bucket].pop(p, None)
+        _ops.append(("solve", p))
+        global _dirty
+        _dirty = True
+    flush()
+    return gone
+
+
 def unignore(phrase: str) -> bool:
     p = _safe(phrase)
     if p is None:
@@ -282,6 +304,9 @@ def _apply(doc: dict) -> dict:
             entry["last"] = _today()
         elif op[0] == "unignore":
             doc["ignored"].pop(op[1], None)
+        elif op[0] == "solve":
+            for bucket in ("misses", "weak"):
+                doc[bucket].pop(op[1], None)
         elif op[0] == "gloss":
             _, phrase, text, language = op
             for bucket in BUCKETS:

@@ -6,6 +6,11 @@ Model Context Protocol. Endpoint: `mcp.ptpge.org`.
 Versioning: **semver** (software). Dates reflect the project work log.
 See SD-0044 for the versioning & changelog policy.
 
+## 0.53.7 — 2026-12-17
+
+- `/learning`: a second button beside «Out of scope»: «Solved». It removes a row whose cause is fixed, count and
+  all. Nothing is set aside; if the phrase fails again it comes back from zero.
+
 ## 0.53.6 — 2026-12-17
 
 - `ptpge_search_terms`: a query that names several things at once is read part by part before it is called a miss.

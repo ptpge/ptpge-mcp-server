@@ -2597,7 +2597,9 @@ def build_app() -> Starlette:
         phrase = (body.get("phrase") or "").strip()
         if not phrase:
             return JSONResponse({"error": "no_phrase"}, status_code=400)
-        if body.get("undo"):
+        if body.get("solved"):
+            ok = learning.solve(phrase)
+        elif body.get("undo"):
             ok = learning.unignore(phrase)
         else:
             ok = learning.ignore(phrase, body.get("reason") or "out of scope")
