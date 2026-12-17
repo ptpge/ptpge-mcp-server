@@ -2484,6 +2484,40 @@ def build_app() -> Starlette:
         from .missreport import page_html
         return HTMLResponse(page_html())
 
+    # 0.53.5 — /learning opens with the dashboard's own login. cPanel Directory Privacy writes one passwd file
+    # per protected folder; two of them are read here (re-read when they change, so adding or removing a user
+    # there takes effect at once):
+    #   PTPGE_LEARNING_HTPASSWD_EDITOR   the users of the dashboard's root  -> may read and curate
+    #   PTPGE_LEARNING_HTPASSWD_READERS  the users of the association ring  -> may read
+    # The keys (PTPGE_LEARNING_KEY, _READONLY) keep working beside the login.
+    _learning_verifiers: dict[str, HtpasswdVerifier] = {}
+
+    def _learning_login(request: Request) -> str | None:
+        """'curator', 'reader' or None, from an Authorization: Basic header. Fails closed."""
+        provided = request.headers.get("authorization", "")
+        if not provided.lower().startswith("basic "):
+            return None
+        try:
+            user, _, password = base64.b64decode(provided[6:].strip(), validate=True).decode("utf-8").partition(":")
+        except Exception:
+            return None
+        if not user or not password:
+            return None
+        role = None
+        for env, r in (("PTPGE_LEARNING_HTPASSWD_EDITOR", "curator"), ("PTPGE_LEARNING_HTPASSWD_READERS", "reader")):
+            path = os.environ.get(env)
+            if not path:
+                continue
+            v = _learning_verifiers.get(path) or _learning_verifiers.setdefault(path, HtpasswdVerifier(path))
+            if v.verify(user, password) and role is None:   # every file is checked: no timing hint of which one
+                role = r
+        return role
+
+    def _learning_login_on() -> bool:
+        return bool(os.environ.get("PTPGE_LEARNING_HTPASSWD_EDITOR") or os.environ.get("PTPGE_LEARNING_HTPASSWD_READERS"))
+
+    _LEARNING_ASK = {"WWW-Authenticate": 'Basic realm="PTPGE dashboard login"'}
+
     async def learning_page(request: Request) -> HTMLResponse:
         """What real requests could not resolve — SD-0071 §9, accumulated.
 
@@ -2491,10 +2525,11 @@ def build_app() -> Starlette:
         is identified: phrases and counts only.
         """
         from .learningpage import locked_html, page_html as _lp
-        key = os.environ.get("PTPGE_LEARNING_KEY")
-        if not key:
-            # No key configured on this instance: the page does not exist here.
+        key = os.environ.get("PTPGE_LEARNING_KEY") or ""
+        if not key and not _learning_login_on():
+            # Neither a key nor a login configured on this instance: the page does not exist here.
             return HTMLResponse(locked_html(unconfigured=True), status_code=404)
+        role = _learning_login(request)
         # A list of what the vocabulary cannot do is an internal instrument, not
         # a demo — the open mirror is unauthenticated by design, so this page
         # carries its own lock. ?key= once, then a cookie for the session.
@@ -2504,11 +2539,14 @@ def build_app() -> Starlette:
         # it shows everything and changes nothing, so it cannot quietly redefine
         # what is in scope and cannot spend a model call. Revoking it does not
         # disturb the curator's key.
-        curatable = bool(supplied) and secrets.compare_digest(supplied, key)
+        by_key = bool(supplied) and bool(key) and secrets.compare_digest(supplied, key)
+        curatable = by_key or role == "curator"
         readonly = os.environ.get("PTPGE_LEARNING_KEY_READONLY") or ""
-        if not curatable and not (readonly and supplied
-                                  and secrets.compare_digest(supplied, readonly)):
-            return HTMLResponse(locked_html(), status_code=401)
+        if not curatable and role != "reader" and not (readonly and supplied
+                                                       and secrets.compare_digest(supplied, readonly)):
+            # with a login configured the browser asks for it; the page behind the question is the door
+            return HTMLResponse(locked_html(login=_learning_login_on(), key=bool(key)), status_code=401,
+                                headers=_LEARNING_ASK if _learning_login_on() else None)
         # The vocabulary itself answers the language question wherever it can;
         # the detector is only the fallback. Rebuilt per request — the page is
         # opened by hand, and the index must not go stale behind a cache.
@@ -2517,7 +2555,7 @@ def build_app() -> Starlette:
         except Exception:
             settled = None      # index not ready: fall back, never fail the page
         resp = HTMLResponse(_lp(learning.snapshot(), curatable=curatable,
-                                settled=settled))
+                                settled=settled, login=(role == "curator" and not by_key)))
         if request.query_params.get("key"):
             resp.set_cookie("ptpge_learning", supplied, httponly=True,
                             samesite="strict", secure=True, max_age=60 * 60 * 12)
@@ -2530,10 +2568,11 @@ def build_app() -> Starlette:
         to edit what the vocabulary has learned. The key lives in
         PTPGE_LEARNING_KEY; without it set, curation is simply unavailable.
         """
-        key = os.environ.get("PTPGE_LEARNING_KEY")
-        if not key:
+        key = os.environ.get("PTPGE_LEARNING_KEY") or ""
+        if not key and not os.environ.get("PTPGE_LEARNING_HTPASSWD_EDITOR"):
             return JSONResponse({"error": "curation_disabled"}, status_code=404)
-        if not secrets.compare_digest(request.headers.get("x-learning-key", ""), key):
+        if not ((key and secrets.compare_digest(request.headers.get("x-learning-key", ""), key))
+                or _learning_login(request) == "curator"):
             return JSONResponse({"error": "unauthorized"}, status_code=401)
         try:
             body = await request.json()
@@ -2561,9 +2600,9 @@ def build_app() -> Starlette:
         Key-gated like curation, and never automatic: one call per word you
         actually wondered about.
         """
-        key = os.environ.get("PTPGE_LEARNING_KEY")
-        if not key or not secrets.compare_digest(
-                request.headers.get("x-learning-key", ""), key):
+        key = os.environ.get("PTPGE_LEARNING_KEY") or ""
+        if not ((key and secrets.compare_digest(request.headers.get("x-learning-key", ""), key))
+                or _learning_login(request) == "curator"):
             return JSONResponse({"error": "unauthorized"}, status_code=401)
         api_key = os.getenv("ANTHROPIC_API_KEY")
         if not api_key:

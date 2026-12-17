@@ -89,7 +89,7 @@ details.ign summary b{color:var(--ink)}
 
 
 _READONLY = (
-    '<div class="ro">You are reading with a view-only key: everything is here, '
+    '<div class="ro">You are reading with view-only access: everything is here, '
     'but setting a word aside as out of scope stays with the curator, so scope '
     'is never quietly redefined by two people at once.</div>')
 
@@ -176,7 +176,7 @@ def _rows(rows: list[dict], kind: str, curatable: bool = False, settled=None) ->
     return f'<table><thead><tr>{head}</tr></thead><tbody>{"".join(out)}</tbody></table>' 
 
 
-def page_html(snap: dict, curatable: bool = False, settled=None) -> str:
+def page_html(snap: dict, curatable: bool = False, settled=None, login: bool = False) -> str:
     t = snap.get("totals") or {}
     off = "" if snap.get("enabled") else (
         '<div class="off">The recorder is switched off on this server — nothing is being '
@@ -220,7 +220,7 @@ products force the shorthand to ask, which is a signal about the templates rathe
 from them. Neither is anything about who asked — no user, no key, no address, no time of day.
 Phrases that look like they carry personal data are discarded rather than counted.</p>
 </div>
-{_script(curatable)}
+{_script(curatable, login)}
 {FRAME_FOOTER}
 </body></html>
 """
@@ -243,11 +243,25 @@ def _ignored_block(snap: dict, curatable: bool, settled=None) -> str:
             f'{_rows(rows, "ignored", curatable, settled)}</details>')
 
 
-def _script(curatable: bool) -> str:
+def _script(curatable: bool, login: bool = False) -> str:
+    """`login`: the curator came in with the dashboard's login — the browser sends it along by itself, so no
+    key is asked for and none is kept in the browser."""
     if not curatable:
         return ""
-    return """<script>
+    return _SCRIPT.replace("__LOGIN__", "true" if login else "false")
+
+
+_SCRIPT = """<script>
 const KEY = "ptpge-learning-key";
+const LOGIN = __LOGIN__;
+function headers() {
+  const h = { "Content-Type": "application/json" };
+  if (LOGIN) return h;
+  const key = askKey();
+  if (!key) return null;
+  h["X-Learning-Key"] = key;
+  return h;
+}
 function askKey() {
   let key = localStorage.getItem(KEY);
   if (!key) {
@@ -257,18 +271,18 @@ function askKey() {
   return key;
 }
 async function gloss(btn, phrase) {
-  const key = askKey();
-  if (!key) return;
+  const h = headers();
+  if (!h) return;
   btn.disabled = true; btn.textContent = "reading…";
   const r = await fetch("/learning/gloss", {
     method: "POST",
-    headers: { "Content-Type": "application/json", "X-Learning-Key": key },
+    headers: h,
     body: JSON.stringify({ phrase: phrase })
   });
   if (!r.ok) {
     if (r.status === 401) localStorage.removeItem(KEY);
     btn.disabled = false;
-    btn.textContent = r.status === 401 ? "wrong key" : "could not read it";
+    btn.textContent = r.status === 401 ? (LOGIN ? "not allowed" : "wrong key") : "could not read it";
     return;
   }
   const d = await r.json();
@@ -278,17 +292,17 @@ async function gloss(btn, phrase) {
   btn.replaceWith(el);
 }
 async function curate(btn, phrase, undo) {
-  const key = askKey();
-  if (!key) return;
+  const h = headers();
+  if (!h) return;
   btn.disabled = true; btn.textContent = "…";
   const r = await fetch("/learning/curate", {
     method: "POST",
-    headers: { "Content-Type": "application/json", "X-Learning-Key": key },
+    headers: h,
     body: JSON.stringify({ phrase: phrase, undo: undo ? 1 : 0 })
   });
   if (r.status === 401) {
     localStorage.removeItem(KEY);
-    btn.disabled = false; btn.textContent = "Wrong key";
+    btn.disabled = false; btn.textContent = LOGIN ? "Not allowed" : "Wrong key";
     return;
   }
   const row = btn.closest("tr");
@@ -313,19 +327,23 @@ __FRAME_FOOTER__
 </body></html>""".replace("__CSS__", CSS).replace("__FRAME_HEADER__", FRAME_HEADER).replace("__FRAME_FOOTER__", FRAME_FOOTER)
 
 
-def locked_html(unconfigured: bool = False) -> str:
-    """Shown instead of the data when no valid key is presented.
+def locked_html(unconfigured: bool = False, login: bool = False, key: bool = True) -> str:
+    """Shown instead of the data when neither a valid login nor a valid key is presented.
 
     Nothing about the vocabulary's weaknesses is served here — the page is a
-    door, not a preview.
+    door, not a preview. `login`: the dashboard's login opens it (the browser has
+    already asked); `key`: a key opens it too.
     """
     if unconfigured:
         return (LOCKED.replace("__TITLE__", "Not available")
                       .replace("__BODY__", "This server does not keep a learning record.")
                       .replace("__FORM__", ""))
     form = ('<form method="get"><input name="key" type="password" autofocus '
-            'placeholder="Key" autocomplete="off"><button>Open</button></form>')
-    return (LOCKED.replace("__TITLE__", "Locked")
-                  .replace("__BODY__", "What the vocabulary is learning is an internal record. "
-                                       "Enter the key to open it.")
-                  .replace("__FORM__", form))
+            'placeholder="Key" autocomplete="off"><button>Open</button></form>') if key else ""
+    body = "What the vocabulary is learning is an internal record. "
+    if login:
+        body += ("It opens with the user name and password of the dashboard: reload the page and the browser asks for them."
+                 + (" A key opens it too." if key else ""))
+    else:
+        body += "Enter the key to open it."
+    return LOCKED.replace("__TITLE__", "Locked").replace("__BODY__", body).replace("__FORM__", form)

@@ -6,6 +6,13 @@ Model Context Protocol. Endpoint: `mcp.ptpge.org`.
 Versioning: **semver** (software). Dates reflect the project work log.
 See SD-0044 for the versioning & changelog policy.
 
+## 0.53.5 — 2026-12-17
+
+- `/learning` opens with the dashboard's own login. Two new settings name the passwd files that cPanel Directory
+  Privacy writes: `PTPGE_LEARNING_HTPASSWD_EDITOR` (the users of the dashboard's root: read and curate) and
+  `PTPGE_LEARNING_HTPASSWD_READERS` (the users of the association ring: read). The files are re-read when they
+  change. The keys keep working beside the login. Without either setting the page behaves as before.
+
 ## 0.53.4 — 2026-12-17
 
 - `/miss-report` and `/learning` (the locked door and the open page) stand in the frame of ptpge.org: header, footer,
