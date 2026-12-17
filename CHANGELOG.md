@@ -6,6 +6,15 @@ Model Context Protocol. Endpoint: `mcp.ptpge.org`.
 Versioning: **semver** (software). Dates reflect the project work log.
 See SD-0044 for the versioning & changelog policy.
 
+## 0.53.6 — 2026-12-17
+
+- `ptpge_search_terms`: a query that names several things at once is read part by part before it is called a miss.
+  «matte lamination full colour» found nothing, because every word was asked of one term; it now returns Matte
+  Lamination and CMYK, each with `matchedPart`, and the answer says `readInParts`, `unmatched` and a `note`. A part
+  counts only when a term owns it (exact label, inflection or exact synonym). A query that one term answers is
+  answered exactly as before. Found in the learning record: three such phrases had been asked 232 times.
+- The learning record then keeps only the words that no term owns and that find nothing on their own.
+
 ## 0.53.5 — 2026-12-17
 
 - `/learning` opens with the dashboard's own login. Two new settings name the passwd files that cPanel Directory

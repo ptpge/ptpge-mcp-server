@@ -366,6 +366,58 @@ class VocabularyCache:
             for score, entry in results[:limit]
         ]
 
+    # A part of a query counts as found only when a term OWNS it: an exact label, an inflection of one, or an
+    # exact synonym (scores 0.88 and up). A label that merely starts with the word (0.85) is not enough —
+    # «full» alone would otherwise land on whatever happens to begin with it.
+    _PART_OWNED = 0.88
+    _PART_MAX_TOKENS = 8
+
+    def search_in_parts(self, query: str, limit: int = 10, groups: list[str] | None = None,
+                        language: str = "en", include_deprecated: bool = False
+                        ) -> tuple[list[dict[str, Any]], list[str]]:
+        """A query that names several things at once, read part by part (0.53.6).
+
+        `search` asks every word of the query of one term, so «matte lamination full colour» — a finish and a
+        colour — finds nothing, although both are in the vocabulary. Callers use this only when `search` came
+        back empty. The query is read from the left, the longest run of words that a term owns first; each
+        result says which part of the query it answers (`matchedPart`). Words that no term owns are returned
+        as the second value, in order, so the caller can say what was not understood instead of guessing.
+
+        Nothing is interpreted: a part is found or it is not. One word is never split, and the whole query is
+        never tried again here.
+        """
+        q = (query or "").strip().lower()
+        tokens = [t.strip(".,;:!?()[]\"'") for t in re.split(r"[\s,;/|]+", q)]
+        tokens = [t for t in tokens if t]
+        n = len(tokens)
+        if n < 2 or n > self._PART_MAX_TOKENS:
+            return [], []
+        found: list[dict[str, Any]] = []
+        unmatched: list[str] = []
+        seen: set[str] = set()
+        i = 0
+        while i < n:
+            hit = None
+            for size in range(min(n - i, n - 1), 0, -1):
+                part = " ".join(tokens[i:i + size])
+                top = self.search(part, limit=1, groups=groups, language=language,
+                                  include_deprecated=include_deprecated)
+                if top and (top[0].get("score") or 0) >= self._PART_OWNED:
+                    hit = (size, part, top[0])
+                    break
+            if hit is None:
+                unmatched.append(tokens[i])
+                i += 1
+                continue
+            size, part, top = hit
+            if top["id"] not in seen:
+                seen.add(top["id"])
+                found.append({**top, "matchedPart": part})
+            i += size
+        if not found:
+            return [], []
+        return found[:limit], unmatched
+
     def maybe_reload(self) -> bool:
         """Check the remote version and reload only if it has changed.
 

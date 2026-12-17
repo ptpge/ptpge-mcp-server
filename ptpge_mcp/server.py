@@ -1748,6 +1748,22 @@ def tool_payload(cache: "VocabularyCache", name: str, args: dict) -> object:
         # `query_language`, never `language`: the latter says which labels to
         # RETURN, so a Norwegian agent asking "visittkort" with language=en
         # would otherwise be filed as English and the Norwegian gap missed.
+        if not hits:
+            # 0.53.6 — a query that names several things at once («matte lamination full colour») is read part
+            # by part before it is called a miss. What is recorded as not found is then only the words no term
+            # owns — and only if they find nothing on their own either («full» does; «handbags» does not).
+            parts, unmatched = cache.search_in_parts(query=query, limit=limit, groups=groups, language=language,
+                                                     include_deprecated=bool(args.get("include_deprecated", False)))
+            if parts:
+                rest = " ".join(unmatched)
+                if rest and not cache.search(query=rest, limit=1, groups=groups, language=language):
+                    learning.record_search(rest, [], args.get("query_language"))
+                note = ("No single term matches the whole query. It was read as several parts; "
+                        "each result says which part it matches (matchedPart).")
+                if unmatched:
+                    note += " Not matched: " + ", ".join(unmatched) + "."
+                return {"query": query, "count": len(parts), "results": parts, "readInParts": True,
+                        "unmatched": unmatched, "note": note}
         learning.record_search(query, hits, args.get("query_language"))
         return {"query": query, "count": len(hits), "results": hits}
 
