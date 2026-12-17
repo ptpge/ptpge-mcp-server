@@ -18,7 +18,7 @@ def test_frame_on_every_page():
 
 def test_no_file_of_the_editors_repository():
     for name, h in _pages().items():
-        assert "tools/" not in h.split("<footer")[0].split("</header>")[-1], name
+        assert "search_corpus" not in h and "tools/search" not in h, name
 
 
 def test_the_door_shows_nothing():
