@@ -101,8 +101,10 @@ against the live search. Your list is kept in this browser.
 <p class="note"><b>MISS</b> — nothing came back: the word exists in the trade and not in the
 vocabulary. <b>WRONG</b> — something came back, but not the term you pinned with
 <code>expect=</code>: usually two terms competing for one word. <b>WEAK</b> — the right term,
-but barely; it will lose the moment a competitor appears. Add what you find as synonyms on the
-right term, and add the phrase to <code>tools/search_corpus.txt</code> so it stays fixed.</p>
+but barely; it will lose the moment a competitor appears. What you find is a word the trade
+uses and the vocabulary does not know yet: propose it at
+<a href="https://ptpge.org/contribute/">ptpge.org/contribute</a>, with the term it belongs to
+if you know it. <b>Copy failures</b> gives you the list to paste.</p>
 </div>
 
 <script>

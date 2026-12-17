@@ -6,6 +6,11 @@ Model Context Protocol. Endpoint: `mcp.ptpge.org`.
 Versioning: **semver** (software). Dates reflect the project work log.
 See SD-0044 for the versioning & changelog policy.
 
+## 0.53.3 — 2026-12-17
+
+- `/miss-report`: the closing line told the reader to add a phrase to a file in the Editor's own repository. The page is
+  open, and others use it. It now says that a word the search does not find is proposed at ptpge.org/contribute.
+
 ## 0.53.2 — 2026-12-16
 
 - Site frame: the footer of the Playground, the check page and the artwork page links to the decisions register at
