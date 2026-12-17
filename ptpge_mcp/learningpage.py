@@ -21,57 +21,70 @@ def esc(s) -> str:
     return _html.escape(str(s if s is not None else ""), quote=True)
 
 
-CSS = """
-:root{--paper:#faf9f6;--ink:#1a1a1a;--mut:#6a6a72;--line:#e2ddd1;--green:#046A38;
- --miss:#a12f2f;--missbg:#fbeaea;--weak:#8a5a00;--weakbg:#fdf3e0;--q:#4a4a94;--qbg:#ecebfa}
+try:
+    from ._frame import FRAME_CSS, FRAME_HEADER, FRAME_FOOTER
+except Exception:  # pragma: no cover
+    FRAME_CSS, FRAME_HEADER, FRAME_FOOTER = "", "", ""
+
+# The page in the frame and the typography of ptpge.org (as /check, /playground and /miss-report).
+CSS = FRAME_CSS + """
+:root{--paper:#faf9f6;--ink:#20261f;--mut:#5b5b54;--line:#e4e2dc;--card:#fff;--soft:#f6f5f1;
+ --ok:#1b6a3d;--okbg:#e6f2ea;--miss:#a3231d;--missbg:#fde8e8;--weak:#6b4000;--weakbg:#fff3d6;--q:#3f3f8a;--qbg:#ecebfa}
+html.dark{--paper:#141512;--ink:#f2f3ef;--mut:#9a9a92;--line:rgba(255,255,255,.13);--card:#1e201c;--soft:#1e201c;
+ --ok:#7fd3a0;--okbg:#16301f;--miss:#f09a94;--missbg:#3a1614;--weak:#f0c468;--weakbg:#3a2c0c;--q:#b9b8f2;--qbg:#25244a}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);line-height:1.5;
- font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
-.wrap{max-width:1000px;margin:0 auto;padding:28px 24px 60px}
-h1{font-size:24px;margin:0 0 4px}
-.sub{color:var(--mut);font-size:14px;margin:0 0 22px}
-.sub a{color:var(--green)}
-h2{font-size:16px;margin:28px 0 8px}
-h2 span{font-weight:400;color:var(--mut);font-size:13px}
-table{width:100%;border-collapse:collapse;background:#fff;border:1.5px solid var(--line);
- border-radius:10px;overflow:hidden;font-size:13.5px}
-th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#8a8578;
- padding:9px 12px;background:#fcfbf8}
-td{padding:8px 12px;border-top:1px solid #f0ece3;vertical-align:top}
-td.n{font-weight:800;width:64px}
-code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#444}
-.tag{border-radius:99px;padding:2px 9px;font-size:11px;font-weight:800;letter-spacing:.04em}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.7 var(--pf-sans);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1140px;margin:0 auto;padding:56px 24px 24px}
+.eyebrow{font:600 11px/1.4 var(--pf-sans);letter-spacing:.18em;text-transform:uppercase;margin:0 0 14px}
+h1{font:italic 600 clamp(30px,4.6vw,48px)/1.12 var(--pf-serif);margin:0 0 18px;letter-spacing:.005em}
+.sub{font-size:17px;line-height:1.78;opacity:.94;max-width:760px;margin:0 0 26px}
+.sub a,.note a{color:inherit}
+h2{font:italic 600 24px/1.25 var(--pf-serif);margin:44px 0 6px}
+h2 .tag{vertical-align:middle;margin-right:8px;font-style:normal}
+h2 span:not(.tag){display:block;font:400 12.5px/1.7 var(--pf-sans);color:var(--mut);margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0 6px}
+th{text-align:left;font:600 12px/1.4 var(--pf-sans);text-transform:uppercase;letter-spacing:.08em;color:var(--mut);padding:10px 14px 10px 0}
+td{padding:12px 14px 12px 0;border-top:1px solid var(--line);vertical-align:top}
+td.n{font-weight:700;width:64px}
+code{font-family:var(--pf-sans);background:var(--soft);padding:1px 6px;border-radius:4px;font-size:13px}
+.tag,.lang{display:inline-block;font:600 11px/1 var(--pf-sans);letter-spacing:.08em;text-transform:uppercase;
+ border:1px solid;border-radius:999px;padding:5px 10px;white-space:nowrap}
 .tag.miss{color:var(--miss);background:var(--missbg)}
 .tag.weak{color:var(--weak);background:var(--weakbg)}
 .tag.q{color:var(--q);background:var(--qbg)}
-.lang{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.04em;
- border-radius:99px;padding:2px 8px;background:#eef0f3;color:#55606b;white-space:nowrap}
-.lang.sure{background:#e7f4ec;color:#0b6b3a}
-td.lg{width:86px}
-.cards{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:8px}
-.card{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:12px 16px;min-width:150px}
-.card b{display:block;font-size:26px;line-height:1.1}
-.card span{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
-.empty{color:var(--mut);font-size:13.5px;background:#fff;border:1.5px dashed var(--line);
- border-radius:10px;padding:16px 18px}
-.note{color:var(--mut);font-size:13px;margin-top:26px;max-width:78ch}
+.lang{font-size:10.5px;padding:4px 8px;border-color:var(--line);color:var(--mut)}
+.lang.sure{background:var(--okbg);color:var(--ok);border-color:var(--ok)}
+td.lg{width:96px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 8px}
+.card{display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.card b{font:italic 600 27px/1.15 var(--pf-serif)}
+.card span{font:600 10.5px/1.4 var(--pf-sans);color:var(--mut);text-transform:uppercase;letter-spacing:.14em;order:-1}
+.empty{color:var(--mut);font-size:13.5px;border:1px dashed var(--line);border-radius:10px;padding:16px 18px;margin-top:10px}
+.note{color:var(--mut);font-size:12.5px;line-height:1.7;margin-top:34px;max-width:820px}
 .note b{color:var(--ink)}
-.btn{border:1.5px solid var(--line);background:#fff;color:var(--mut);font-size:11.5px;
- font-weight:700;padding:3px 11px;border-radius:99px;cursor:pointer;white-space:nowrap}
+.btn{border:1px solid var(--line);background:transparent;color:var(--mut);font:600 11px/1 var(--pf-sans);
+ letter-spacing:.04em;padding:6px 11px;border-radius:999px;cursor:pointer;white-space:nowrap}
 .btn:hover{border-color:var(--miss);color:var(--miss)}
-.btn.undo:hover{border-color:var(--green);color:var(--green)}
-td.act{width:96px;text-align:right}
-details.ign{margin-top:26px}
+.btn.undo:hover{border-color:var(--ok);color:var(--ok)}
+td.act{width:110px;text-align:right}
+details.ign{margin-top:34px}
 details.ign summary{cursor:pointer;font-size:13.5px;color:var(--mut)}
 details.ign summary b{color:var(--ink)}
-.gloss{color:#6a6a72;font-size:12.5px;font-style:italic;margin-top:2px;line-height:1.35}
-.ask{border:0;background:none;color:#a9a396;font-size:11.5px;cursor:pointer;padding:2px 0 0;
+.gloss{color:var(--mut);font:italic 400 14px/1.45 var(--pf-serif);margin-top:3px}
+.ask{border:0;background:none;color:var(--mut);font:12px/1.4 var(--pf-sans);cursor:pointer;padding:3px 0 0;
  display:block;text-decoration:underline dotted}
-.ask:hover{color:var(--green)}
-.ro{background:#fcfbf8;border:1.5px solid var(--line);border-radius:10px;
- padding:11px 15px;color:var(--mut);font-size:13px;margin-bottom:16px}
-.off{background:#fbeaea;border:1.5px solid #e7b9b9;border-radius:10px;padding:12px 16px;
- color:#7a2020;font-size:13.5px;margin-bottom:18px}
+.ask:hover{color:var(--ink)}
+.ro{background:var(--soft);border:1px solid var(--line);border-radius:10px;
+ padding:12px 16px;color:var(--mut);font-size:13px;margin-bottom:18px}
+.off{background:var(--missbg);border:1px solid var(--miss);border-radius:10px;padding:12px 16px;
+ color:var(--miss);font-size:13.5px;margin-bottom:18px}
+.door{max-width:520px;margin:0 auto;padding:110px 24px 90px}
+.door p{color:var(--mut);font-size:15px;margin:0 0 22px}
+.door input{width:100%;padding:13px 16px;border:1px solid var(--line);border-radius:10px;font:14px/1.4 var(--pf-sans);
+ background:var(--card);color:var(--ink)}
+.door input:focus{outline:none;border-color:var(--ink)}
+.door button{margin-top:14px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);
+ font:600 13px/1 var(--pf-sans);letter-spacing:.04em;padding:11px 22px;border-radius:999px;cursor:pointer}
 """
 
 
@@ -173,11 +186,13 @@ def page_html(snap: dict, curatable: bool = False, settled=None) -> str:
 <meta name="robots" content="noindex,nofollow">
 <title>PTPGE — What the vocabulary is learning</title>
 <style>{CSS}</style></head><body>
+{FRAME_HEADER}
 <div class="wrap">
+<div class="eyebrow">PTPGE · Tools · internal</div>
 <h1>What the vocabulary is learning</h1>
 <p class="sub">Lookups that failed, collected from real requests — ours, the playground's,
 anybody's agent. No caller is identified: phrases, scores and counts only.
-&nbsp;·&nbsp; <a href="/miss-report">Miss report</a> &nbsp;·&nbsp; <a href="/playground">Playground</a></p>
+See also the <a href="/miss-report">miss report</a> and the <a href="/playground">playground</a>.</p>
 {off}{"" if curatable else _READONLY}
 <div class="cards">
   <div class="card"><b>{t.get('misses', 0)}</b><span>found nothing</span></div>
@@ -198,7 +213,7 @@ anybody's agent. No caller is identified: phrases, scores and counts only.
 
 <p class="note"><b>How to use this.</b> A phrase at the top of the first table is the
 vocabulary's most expensive blind spot: people keep asking and keep getting nothing. Add it as
-a synonym on the term that should own it, then put it in <code>tools/search_corpus.txt</code>
+a synonym on the term that should own it, then add it to the Editor's regression list
 so it can never come back unnoticed. The colour table says something different — it shows which
 products force the shorthand to ask, which is a signal about the templates rather than the words.
 <br><br><b>What is not here.</b> Successful lookups are never stored; there is nothing to learn
@@ -206,6 +221,7 @@ from them. Neither is anything about who asked — no user, no key, no address, 
 Phrases that look like they carry personal data are discarded rather than counted.</p>
 </div>
 {_script(curatable)}
+{FRAME_FOOTER}
 </body></html>
 """
 
@@ -284,21 +300,17 @@ async function curate(btn, phrase, undo) {
 LOCKED = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>PTPGE</title>
-<style>
-body{margin:0;background:#faf9f6;color:#1a1a1a;min-height:100vh;display:grid;place-items:center;
- font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
-.b{max-width:44ch;text-align:center;padding:0 24px}
-h1{font-size:20px;margin:0 0 8px}
-p{color:#6a6a72;font-size:14px;line-height:1.55;margin:0 0 18px}
-input{width:100%;padding:10px 13px;border:1.5px solid #e2ddd1;border-radius:9px;font-size:14px}
-button{margin-top:10px;border:1.5px solid #046A38;background:#046A38;color:#fff;font-weight:700;
- font-size:14px;padding:9px 20px;border-radius:99px;cursor:pointer}
-</style></head><body><div class="b">
+<title>PTPGE — What the vocabulary is learning</title>
+<style>__CSS__</style></head><body>
+__FRAME_HEADER__
+<div class="door">
+<div class="eyebrow">PTPGE · Tools · internal</div>
 <h1>__TITLE__</h1>
 <p>__BODY__</p>
 __FORM__
-</div></body></html>"""
+</div>
+__FRAME_FOOTER__
+</body></html>""".replace("__CSS__", CSS).replace("__FRAME_HEADER__", FRAME_HEADER).replace("__FRAME_FOOTER__", FRAME_FOOTER)
 
 
 def locked_html(unconfigured: bool = False) -> str:
@@ -312,7 +324,7 @@ def locked_html(unconfigured: bool = False) -> str:
                       .replace("__BODY__", "This server does not keep a learning record.")
                       .replace("__FORM__", ""))
     form = ('<form method="get"><input name="key" type="password" autofocus '
-            'placeholder="Key" autocomplete="off"><br><button>Open</button></form>')
+            'placeholder="Key" autocomplete="off"><button>Open</button></form>')
     return (LOCKED.replace("__TITLE__", "Locked")
                   .replace("__BODY__", "What the vocabulary is learning is an internal record. "
                                        "Enter the key to open it.")

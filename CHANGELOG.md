@@ -6,6 +6,12 @@ Model Context Protocol. Endpoint: `mcp.ptpge.org`.
 Versioning: **semver** (software). Dates reflect the project work log.
 See SD-0044 for the versioning & changelog policy.
 
+## 0.53.4 — 2026-12-17
+
+- `/miss-report` and `/learning` (the locked door and the open page) stand in the frame of ptpge.org: header, footer,
+  the site's typography, light and dark. Nothing in what the pages do has changed.
+- `/learning`: the closing note no longer names a file in the Editor's repository.
+
 ## 0.53.3 — 2026-12-17
 
 - `/miss-report`: the closing line told the reader to add a phrase to a file in the Editor's own repository. The page is
