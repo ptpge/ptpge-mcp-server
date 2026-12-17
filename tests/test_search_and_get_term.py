@@ -537,7 +537,7 @@ def test_read_only_key_sees_everything_and_changes_nothing(tmp_path, monkeypatch
     assert "チラシ" in guest.text                      # sees the whole record
     assert "Out of scope" not in guest.text            # but cannot set scope
     assert "what is this?" not in guest.text           # and cannot spend a call
-    assert "view-only key" in guest.text               # and is told why
+    assert "view-only access" in guest.text               # and is told why
 
     curator = client.get("/learning?key=curator")
     assert "Out of scope" in curator.text and "what is this?" in curator.text
