@@ -6,6 +6,20 @@ Model Context Protocol. Endpoint: `mcp.ptpge.org`.
 Versioning: **semver** (software). Dates reflect the project work log.
 See SD-0044 for the versioning & changelog policy.
 
+## 0.53.8 — 2026-12-21
+
+- A product, a variable or a value that is not in the release is refused, and gets no identity. Two faults, found with
+  a test file that described a product that does not exist:
+  - `ptpge_fingerprint` and `POST /fingerprint`: when the product was not in the specification, the validator said
+    «not found», but the hash was computed and registered all the same. It now answers `not_fingerprintable` with the
+    reason, and nothing is registered.
+  - `ptpge_validate_config`: a binding whose variable is not in the specification was reported as «not checked», and a
+    real product that carried one stayed valid and complete. It is now `unknown_variable`, and the configuration is not
+    valid. The same for a value written as an address that is no term, on a variable without an envelope:
+    `unknown_term`.
+- Nothing changes for a configuration made of terms that exist. Numbers, and real terms on variables without an
+  envelope, are reported as before.
+
 ## 0.53.7 — 2026-12-17
 
 - `/learning`: a second button beside «Out of scope»: «Solved». It removes a row whose cause is fixed, count and

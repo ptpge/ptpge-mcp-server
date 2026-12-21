@@ -1169,6 +1169,17 @@ def validate_payload(cache: "VocabularyCache", args: dict) -> object:
             "surface": b.get("surface") or None,
             "value": b.get("values") if "values" in b else b.get("value"),
         }
+        # 0.53.8: a binding names things that exist. A variable that is not in the release is not a variable of
+        # the specification, and a value written as an address that is no term is not a value. Until now such a
+        # binding was reported as «not checked» and travelled on into the identity.
+        _vterm = cache.get_term(var_uri)
+        if not _vterm or _vterm.get("elementType") != "variable":
+            entry.update(status="unknown_variable",
+                         note="This variable is not in the specification. A binding names a variable that exists "
+                              "(https://ptpge.org/v1/variables/…); a new one is proposed at https://ptpge.org/contribute/.")
+            all_ok = False
+            results.append(entry)
+            continue
         # SD-0071: provenance travels with the binding and is echoed back, but
         # never reaches the fingerprint — identity is the product, not the
         # conversation that produced it.
@@ -1275,6 +1286,14 @@ def validate_payload(cache: "VocabularyCache", args: dict) -> object:
                           else "commercial; no envelope in the specification"
                           if var_tail.startswith("variables/order/")
                           else "no envelope mapping for this variable")
+            # 0.53.8: no envelope to check against, but a value written as a term must still be a term.
+            _unknown = [str(v) for v in values if isinstance(v, str) and cache.get_term(_full_uri(v)) is None]
+            if _unknown:
+                entry.update(status="unknown_term", offending=[_full_uri(v) for v in _unknown],
+                             note="This value is not a term of the specification.")
+                all_ok = False
+                results.append(entry)
+                continue
             entry.update(status="not_checked", note=scope_note)
             results.append(entry)
             continue
@@ -1533,6 +1552,13 @@ def fingerprint_payload(args: dict, cache: "VocabularyCache | None" = None) -> o
         validation = validate_payload(cache, {"product": args.get("product"),
                                               "bindings": [dict(b) for b in (args.get("bindings", []) or [])],
                                               "language": args.get("language", "en")})
+        if isinstance(validation, dict) and "error" in validation:
+            # 0.53.8: the validator has said the product is not in the specification (or is not a product).
+            # Until now the hash was computed and registered all the same.
+            return {"error": "not_fingerprintable", "reason": validation["error"],
+                    "product": validation.get("product") or validation.get("id"),
+                    "note": ("No identity is issued for a product that is not in the specification. "
+                             "The product templates are listed at https://ptpge.org/v1/ordering/products.")}
         if isinstance(validation, dict) and "error" not in validation:
             refusal = None
             if any(r.get("rule") == "exclusive_group_conflict" for r in (validation.get("rules") or [])):

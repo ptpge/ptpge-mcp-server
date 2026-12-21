@@ -105,13 +105,29 @@ TERMS = {
 }
 
 
+def _known_variables():
+    """The variables of the specification that these tests bind (0.53.8: a binding names a variable that exists)."""
+    from ptpge_mcp import server as _s
+    tails = set(_s.VARIABLE_ENVELOPE) | set(_s.NUMERIC_RANGE_AXES) | {
+        _s.WEIGHT_VARIABLE, "variables/configuration/page-count", "variables/configuration/custom-width",
+        "variables/configuration/custom-height", "variables/features/spot-ink", "variables/order/quantity",
+        "variables/order/lead-time", "variables/order/delivery-method", "variables/finishing/folding"}
+    return tails
+
+
 class FakeCache:
     version = {"version": "2026-06-05"}
 
     def get_term(self, id_or_path):
         if id_or_path in TERMS:
             return TERMS[id_or_path]
-        return TERMS.get(B + str(id_or_path).lstrip("/"))
+        hit = TERMS.get(B + str(id_or_path).lstrip("/"))
+        if hit is not None:
+            return hit
+        tail = str(id_or_path)[len(B):] if str(id_or_path).startswith(B) else str(id_or_path).lstrip("/")
+        if tail in _known_variables():
+            return {"id": B + tail, "elementType": "variable"}
+        return None
 
     def search(self, **kw):
         return []
@@ -602,7 +618,8 @@ def _with_null_terms():
     }
     c = FakeCache()
     merged = dict(TERMS); merged.update(extra)
-    c.get_term = lambda uri, _m=merged: _m.get(uri)
+    base = FakeCache().get_term
+    c.get_term = lambda uri, _m=merged: _m.get(uri) or base(uri)      # the variables stay known (0.53.8)
     return c
 
 
