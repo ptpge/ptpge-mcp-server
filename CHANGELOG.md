@@ -6,6 +6,13 @@ Model Context Protocol. Endpoint: `mcp.ptpge.org`.
 Versioning: **semver** (software). Dates reflect the project work log.
 See SD-0044 for the versioning & changelog policy.
 
+## 0.53.9 — 2026-12-22
+
+- `ptpge_validate_config`: `alsoOfferedBy` and `switchHint` are given only when a value that exists is one this
+  template does not take and another template does. They were also given when the fault was a variable or a value that
+  is not in the specification, or a broken rule (a custom size without its measures); then «every bound value is in
+  the envelope of …» was untrue, and an agent was sent to another product for nothing.
+
 ## 0.53.8 — 2026-12-21
 
 - A product, a variable or a value that is not in the release is refused, and gets no identity. Two faults, found with

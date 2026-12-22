@@ -1479,7 +1479,14 @@ def validate_payload(cache: "VocabularyCache", args: dict) -> object:
     }
     if rules:
         resp["rules"] = rules
-    if not all_ok:
+    # 0.53.9: the hint to switch product is for one case only — a value that exists, which this template does not
+    # take and another one does. A variable or a value that is not in the specification is taken by no template, and
+    # a broken rule (a custom size without its measures) is not cured by another product; in both cases the hint
+    # «every bound value is in the envelope of …» was untrue.
+    _statuses = {r.get("status") for r in results}
+    _rejected_here = bool(_statuses & {"not_in_envelope", "not_supported"})
+    _in_no_template = bool(_statuses & {"unknown_variable", "unknown_term", "invalid_ink_value"})
+    if not all_ok and _rejected_here and not _in_no_template:
         # Another template may take exactly what this one rejects — say so, so an agent switches instead of giving up.
         alt = also_offered_by(cache, uri, args.get("bindings", []) or [], language)
         if alt:

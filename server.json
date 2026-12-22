@@ -8,7 +8,7 @@
     "url": "https://github.com/ptpge/ptpge-mcp-server",
     "source": "github"
   },
-  "version": "0.53.8",
+  "version": "0.53.9",
   "remotes": [
     {
       "type": "streamable-http",
